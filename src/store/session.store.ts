@@ -1,18 +1,18 @@
-import { AuthState, JwtPayload, LoginSessionData } from '@/types/auth.interface';
-import { create } from 'zustand';
-import { persist, createJSONStorage, StateStorage } from 'zustand/middleware';
-import CryptoJS from 'crypto-js';
+import { AuthState, JwtPayload, LoginSessionData, SessionUser } from "@/types/auth.interface";
+import { create } from "zustand";
+import { persist, createJSONStorage, StateStorage } from "zustand/middleware";
+import CryptoJS from "crypto-js";
 
-const ENCRYPTION_KEY = import.meta.env.VITE_ENCRYPTION_KEY || 'default';
+const ENCRYPTION_KEY = import.meta.env.VITE_ENCRYPTION_KEY || "default";
 const inMemoryStorage = new Map<string, string>();
 
 const canUseLocalStorage = () => {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     return false;
   }
 
   try {
-    const key = '__auth_storage_test__';
+    const key = "__auth_storage_test__";
     window.localStorage.setItem(key, key);
     window.localStorage.removeItem(key);
     return true;
@@ -34,7 +34,7 @@ const encryptedStorage: StateStorage = {
       const decrypted = bytes.toString(CryptoJS.enc.Utf8);
       return decrypted || null;
     } catch (error) {
-      console.error('Error desencriptando:', error);
+      console.error("Error desencriptando:", error);
       return null;
     }
   },
@@ -49,7 +49,7 @@ const encryptedStorage: StateStorage = {
 
       inMemoryStorage.set(name, encrypted);
     } catch (error) {
-      console.error('Error guardando auth-storage:', error);
+      console.error("Error guardando auth-storage:", error);
     }
   },
   removeItem: (name: string): void => {
@@ -61,16 +61,16 @@ const encryptedStorage: StateStorage = {
 
       inMemoryStorage.delete(name);
     } catch (error) {
-      console.error('Error removiendo auth-storage:', error);
+      console.error("Error removiendo auth-storage:", error);
     }
   },
 };
 
 const parseJwtPayload = (token: string): JwtPayload => {
   try {
-    const encodedPayload = token.split('.')[1] || '';
-    const normalized = encodedPayload.replace(/-/g, '+').replace(/_/g, '/');
-    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
+    const encodedPayload = token.split(".")[1] || "";
+    const normalized = encodedPayload.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
     const decoded = atob(padded);
     return JSON.parse(decoded) as JwtPayload;
   } catch {
@@ -78,37 +78,65 @@ const parseJwtPayload = (token: string): JwtPayload => {
   }
 };
 
+const buildUserFromToken = (payload: JwtPayload): SessionUser | null => {
+  if (!payload.sub) return null;
+
+  const fullName = (payload.name || "").trim();
+  const [name = "", ...rest] = fullName.split(" ");
+
+  return {
+    id: payload.sub,
+    name,
+    lastName: rest.join(" "),
+    email: payload.email || "",
+    userName: payload.unique_name || "",
+  };
+};
+
 export const useSessionStore = create(
   persist<AuthState>(
     (set, get) => ({
       openSideBar: false,
-      status: 'unauthenticated',
+      status: "unauthenticated",
+      user: null,
       roles: [],
-      permisos: [],
+      permissions: [],
       token: null,
       hydrated: false,
       isAuthenticated: false,
-      hasPermission: (permission: string) => get().permisos.includes(permission),
+      hasPermission: (permission: string) => get().permissions.includes(permission),
+      hasRole: (role: string) => get().roles.includes(role),
       setOpenSideBar: (value: boolean) => set({ openSideBar: value }),
       setHydrated: (value: boolean) => set({ hydrated: value }),
-      login: (userData: LoginSessionData) => set({ 
-        roles: userData.roles,
-        permisos: userData.permissions,
-        token: userData.token, 
-        isAuthenticated: true,
-        status: 'authenticated'
-      }),
+      login: (session: LoginSessionData) =>
+        set({
+          user: session.user,
+          roles: session.roles,
+          permissions: session.permissions,
+          token: session.token,
+          isAuthenticated: true,
+          status: "authenticated",
+        }),
       setSessionFromToken: (token: string) => {
         const payload = parseJwtPayload(token);
         set({
+          user: buildUserFromToken(payload),
           roles: payload.roles || [],
-          permisos: payload.permissions || [],
+          permissions: payload.permissions || [],
           token,
           isAuthenticated: true,
-          status: 'authenticated',
+          status: "authenticated",
         });
       },
-      logout: () => set({ roles: [], permisos: [], token: null, isAuthenticated: false, status: 'unauthenticated' }),
+      logout: () =>
+        set({
+          user: null,
+          roles: [],
+          permissions: [],
+          token: null,
+          isAuthenticated: false,
+          status: "unauthenticated",
+        }),
       isTokenExpired: () => {
         const { token } = get();
         if (!token) return true;
@@ -116,18 +144,15 @@ export const useSessionStore = create(
         try {
           const payload = parseJwtPayload(token);
           if (!payload.exp) return true;
-          const expiry = payload.exp * 1000;
-          return Date.now() > expiry;
+          return Date.now() > payload.exp * 1000;
         } catch (error) {
-          console.error('Error verificando token:', error);
+          console.error("Error verificando token:", error);
           return true;
         }
       },
-      
-
     }),
     {
-      name: 'auth-storage',
+      name: "auth-storage",
       storage: createJSONStorage(() => encryptedStorage),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);

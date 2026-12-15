@@ -66,15 +66,13 @@ export function AppSidebar() {
   const handleLogout = async () => {
     try {
       setIsLoading(true);
-      const response = await logoutService();
-      if (response.status === 200) {
-        logout();
-        navigate("/login", { replace: true });
-      }
+      await logoutService();
     } catch (error) {
       console.error("Error al cerrar sesión:", error);
     } finally {
+      logout();
       setIsLoading(false);
+      navigate("/iniciar-sesion", { replace: true });
     }
   };
 

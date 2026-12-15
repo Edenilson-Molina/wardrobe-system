@@ -1,0 +1,12 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_VUE_APP_API_URL: ${VITE_VUE_APP_API_URL:-http://localhost:5011}
+        VITE_ENCRYPTION_KEY: ${VITE_ENCRYPTION_KEY:-my-secret-key}
+    container_name: wardrobe-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"

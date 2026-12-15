@@ -3,6 +3,7 @@ import type { Router } from "@/types/route.interface";
 import AuthGuard from "@/guards/AuthGuard";
 import PermissionGuard from "@/guards/PermissionGuard";
 import GuestGuard from "@/guards/GuestGuard";
+import { PERMISSIONS } from "@/constants/permissions";
 
 export const routes: Router[] = [
   {
@@ -14,7 +15,7 @@ export const routes: Router[] = [
         path: "/",
         Guard: PermissionGuard,
         meta: {
-          canAccess: ["VER_USUARIOS"],
+          canAccess: [PERMISSIONS.ENTREGAS_REGISTRAR],
         },
         Component: lazy(() => import("@/features/dashboard/pages/DashboardPage")),
       },
@@ -22,10 +23,10 @@ export const routes: Router[] = [
         path: "/template",
         Guard: PermissionGuard,
         meta: {
-          canAccess: ["VER_USUARIOS"],
+          canAccess: [PERMISSIONS.ENTREGAS_REGISTRAR],
         },
         Component: lazy(() => import("@/features/dashboard/pages/TemplatePage")),
-      }
+      },
     ],
   },
   {
@@ -36,5 +37,5 @@ export const routes: Router[] = [
   {
     path: "/acceso-denegado",
     Component: lazy(() => import("@/features/auth/pages/AccessDeniedPage")),
-  }
+  },
 ];

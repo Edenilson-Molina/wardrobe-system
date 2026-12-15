@@ -18,10 +18,10 @@ import { useSessionStore } from "@/store/session.store";
 
 const LoginPage = () => {
     const navigate = useNavigate();
-    const { setSessionFromToken } = useSessionStore();
+    const { login, setSessionFromToken } = useSessionStore();
 
-    const [email, setEmail] = useState("admin@example.com");
-    const [password, setPassword] = useState("pass123");
+    const [userNameOrEmail, setUserNameOrEmail] = useState("admin");
+    const [password, setPassword] = useState("Admin123!");
     const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
@@ -32,14 +32,29 @@ const LoginPage = () => {
         setIsLoading(true);
 
         try {
-            const response = await loginService({ email, password });
-            const { accessToken } = response.data;
-            
+            const response = await loginService({ userNameOrEmail, password });
+            const { accessToken, user } = response.data;
+
             if (!accessToken) {
                 throw new Error("Respuesta de login inválida");
             }
 
-            setSessionFromToken(accessToken);
+            if (user) {
+                login({
+                    user: {
+                        id: user.id,
+                        name: user.name,
+                        lastName: user.lastName,
+                        email: user.email,
+                        userName: user.userName,
+                    },
+                    roles: user.roles,
+                    permissions: user.permissions,
+                    token: accessToken,
+                });
+            } else {
+                setSessionFromToken(accessToken);
+            }
 
             navigate("/", { replace: true });
         } catch (error) {
@@ -56,23 +71,23 @@ const LoginPage = () => {
                 <CardHeader className="space-y-2 text-center">
                     <CardTitle className="text-2xl">Iniciar sesión</CardTitle>
                     <CardDescription>
-                        Accede con tu correo y contraseña para continuar
+                        Accede con tu usuario o correo y contraseña para continuar
                     </CardDescription>
                 </CardHeader>
 
                 <form onSubmit={onSubmit}>
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
-                            <Label htmlFor="email">Correo electrónico</Label>
+                            <Label htmlFor="userNameOrEmail">Usuario o correo electrónico</Label>
                             <div className="relative">
                                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
-                                    id="email"
-                                    type="email"
-                                    placeholder="admin@example.com"
-                                    autoComplete="email"
-                                    value={email}
-                                    onChange={(event) => setEmail(event.target.value)}
+                                    id="userNameOrEmail"
+                                    type="text"
+                                    placeholder="admin o admin@wardrobe.local"
+                                    autoComplete="username"
+                                    value={userNameOrEmail}
+                                    onChange={(event) => setUserNameOrEmail(event.target.value)}
                                     className="pl-9"
                                     required
                                 />
@@ -115,12 +130,12 @@ const LoginPage = () => {
 
                     <CardFooter>
                         <Button type="submit" className="w-full" disabled={isLoading}>
-                            { isLoading ? 
+                            {isLoading ?
                                 <>
                                     <Loader2 className="animate-spin" />
                                     Ingresando...
                                 </>
-                                : 
+                                :
                                 <>
                                     <LogIn className="size-4" />
                                     Ingresar

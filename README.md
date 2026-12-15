@@ -77,7 +77,7 @@ src/
 Crea un archivo `.env` en la raíz del proyecto:
 ```env
 VITE_ENCRYPTION_KEY=tu_clave_de_encriptacion_secreta_aes
-VITE_VUE_APP_API_URL=http://localhost:8000
+VITE_VUE_APP_API_URL=http://localhost:5011
 ```
 > 💡 *Nota: El cliente Axios está configurado para concatenar `/api` a la URL base de forma automática.*
 
@@ -97,3 +97,15 @@ VITE_VUE_APP_API_URL=http://localhost:8000
    ```bash
    npm run build
    ```
+
+### Ejecución con Docker
+
+- **Desarrollo con hot-reload (HMR y React DevTools en `http://localhost:5173`):**
+  ```powershell
+  docker compose -f docker-compose.dev.yml up -d
+  ```
+
+- **Build estático de producción (Nginx en `http://localhost:5173`):**
+  ```powershell
+  docker compose up -d --build
+  ```
