@@ -1,0 +1,19 @@
+{
+  "name": "wardrobe-docs",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Documentación de análisis, requerimientos y seguimiento de Wardrobe",
+  "scripts": {
+    "docs:dev": "vitepress dev",
+    "docs:build": "vitepress build",
+    "docs:preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "lucide-static": "^0.460.0",
+    "markdown-it-task-lists": "^2.1.1",
+    "mermaid": "^11.17.2",
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-mermaid": "^2.0.17"
+  }
+}

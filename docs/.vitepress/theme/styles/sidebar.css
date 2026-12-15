@@ -1,0 +1,84 @@
+/* !important: VitePress fija estos valores con reglas scoped y un breakpoint de 1440px que ganan por especificidad. */
+aside.VPSidebar {
+  padding: 16px 16px 96px 20px !important;
+  width: calc(100vw - 32px) !important;
+  max-width: 280px !important;
+}
+
+@media (min-width: 960px) {
+  aside.VPSidebar {
+    top: var(--vp-nav-height) !important;
+    padding-top: 16px !important;
+    padding-left: 20px !important;
+    padding-right: 16px !important;
+    width: var(--vp-sidebar-width) !important;
+    max-width: 100% !important;
+  }
+
+  .VPSidebar .curtain,
+  .VPNavBarTitle {
+    border-bottom: 0 !important;
+  }
+
+  .VPNav .VPNavBar.has-sidebar {
+    background-color: var(--vp-nav-bg-color) !important;
+    border-bottom: 1px solid var(--vp-c-divider);
+  }
+
+  .VPSidebar .curtain {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1440px) {
+  aside.VPSidebar {
+    padding-left: 20px !important;
+    width: var(--vp-sidebar-width) !important;
+  }
+
+  .VPNavBar.has-sidebar .title {
+    padding-left: 20px !important;
+  }
+}
+
+.VPSidebarItem.level-0 {
+  padding-bottom: 16px;
+}
+
+aside.VPSidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--vp-c-divider) transparent;
+}
+
+aside.VPSidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+aside.VPSidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+aside.VPSidebar::-webkit-scrollbar-thumb {
+  background-color: var(--vp-c-divider);
+  border-radius: 999px;
+}
+
+aside.VPSidebar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--vp-c-text-3);
+}
+
+.VPSidebarItem .link .icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  background-color: var(--vp-c-text-3);
+  mask: var(--sidebar-icon) center / contain no-repeat;
+  -webkit-mask: var(--sidebar-icon) center / contain no-repeat;
+  transition: background-color 0.25s;
+}
+
+.VPSidebarItem.is-link:hover .link .icon,
+.VPSidebarItem.is-active > .item .link .icon {
+  background-color: var(--vp-c-brand-1);
+}

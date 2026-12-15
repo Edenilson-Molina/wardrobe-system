@@ -1,0 +1,10 @@
+/* Tablas: el scroll horizontal ocurre dentro de la tabla, no en la página (teléfono). */
+.vp-doc table {
+  display: block;
+  overflow-x: auto;
+}
+
+.vp-doc li > input[type='checkbox'] {
+  margin-right: 0.4em;
+  accent-color: var(--vp-c-brand-1);
+}

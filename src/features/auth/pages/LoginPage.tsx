@@ -18,7 +18,7 @@ import { useSessionStore } from "@/store/session.store";
 
 const LoginPage = () => {
     const navigate = useNavigate();
-    const { login, setSessionFromToken } = useSessionStore();
+    const { login } = useSessionStore();
 
     const [userNameOrEmail, setUserNameOrEmail] = useState("admin");
     const [password, setPassword] = useState("Admin123!");
@@ -35,26 +35,22 @@ const LoginPage = () => {
             const response = await loginService({ userNameOrEmail, password });
             const { accessToken, user } = response.data;
 
-            if (!accessToken) {
+            if (!accessToken || !user) {
                 throw new Error("Respuesta de login inválida");
             }
 
-            if (user) {
-                login({
-                    user: {
-                        id: user.id,
-                        name: user.name,
-                        lastName: user.lastName,
-                        email: user.email,
-                        userName: user.userName,
-                    },
-                    roles: user.roles,
-                    permissions: user.permissions,
-                    token: accessToken,
-                });
-            } else {
-                setSessionFromToken(accessToken);
-            }
+            login({
+                user: {
+                    id: user.id,
+                    name: user.name,
+                    lastName: user.lastName,
+                    email: user.email,
+                    userName: user.userName,
+                },
+                roles: user.roles,
+                permissions: user.permissions,
+                token: accessToken,
+            });
 
             navigate("/", { replace: true });
         } catch (error) {

@@ -100,7 +100,7 @@ VITE_VUE_APP_API_URL=http://localhost:5011
 
 ### Ejecución con Docker
 
-- **Desarrollo con hot-reload (HMR y React DevTools en `http://localhost:5173`):**
+- **Desarrollo con hot-reload (HMR y React DevTools en `http://localhost:5173` + Documentación VitePress en `http://localhost:5174`):**
   ```powershell
   docker compose -f docker-compose.dev.yml up -d
   ```

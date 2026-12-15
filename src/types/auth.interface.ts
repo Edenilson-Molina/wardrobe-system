@@ -18,10 +18,12 @@ export interface SessionUser {
   userName: string;
 }
 
-export interface AuthenticatedUserResponse extends SessionUser {
+export interface AccessClaims {
   roles: string[];
   permissions: string[];
 }
+
+export interface AuthenticatedUserResponse extends SessionUser, AccessClaims {}
 
 export interface LoginResponse {
   accessToken: string;
@@ -30,29 +32,19 @@ export interface LoginResponse {
 }
 
 export interface JwtPayload {
-  sub?: string;
-  unique_name?: string;
-  email?: string;
-  name?: string;
   exp?: number;
-  roles?: string[];
-  permissions?: string[];
   [key: string]: unknown;
 }
 
-export interface LoginSessionData {
-  user: SessionUser | null;
-  roles: string[];
-  permissions: string[];
+export interface LoginSessionData extends AccessClaims {
+  user: SessionUser;
   token: string;
 }
 
-export interface AuthState {
+export interface AuthState extends AccessClaims {
   openSideBar: boolean;
   status: AuthStatus;
   user: SessionUser | null;
-  roles: string[];
-  permissions: string[];
   token: string | null;
   hydrated: boolean;
   isAuthenticated: boolean;
@@ -60,7 +52,6 @@ export interface AuthState {
   hasRole: (role: string) => boolean;
   setOpenSideBar: (value: boolean) => void;
   login: (session: LoginSessionData) => void;
-  setSessionFromToken: (token: string) => void;
   setHydrated: (value: boolean) => void;
   logout: () => void;
   isTokenExpired: () => boolean;

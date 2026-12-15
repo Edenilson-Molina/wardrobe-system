@@ -1,4 +1,4 @@
-import { AuthState, JwtPayload, LoginSessionData, SessionUser } from "@/types/auth.interface";
+import { AuthState, JwtPayload, LoginSessionData } from "@/types/auth.interface";
 import { create } from "zustand";
 import { persist, createJSONStorage, StateStorage } from "zustand/middleware";
 import CryptoJS from "crypto-js";
@@ -78,21 +78,6 @@ const parseJwtPayload = (token: string): JwtPayload => {
   }
 };
 
-const buildUserFromToken = (payload: JwtPayload): SessionUser | null => {
-  if (!payload.sub) return null;
-
-  const fullName = (payload.name || "").trim();
-  const [name = "", ...rest] = fullName.split(" ");
-
-  return {
-    id: payload.sub,
-    name,
-    lastName: rest.join(" "),
-    email: payload.email || "",
-    userName: payload.unique_name || "",
-  };
-};
-
 export const useSessionStore = create(
   persist<AuthState>(
     (set, get) => ({
@@ -117,17 +102,6 @@ export const useSessionStore = create(
           isAuthenticated: true,
           status: "authenticated",
         }),
-      setSessionFromToken: (token: string) => {
-        const payload = parseJwtPayload(token);
-        set({
-          user: buildUserFromToken(payload),
-          roles: payload.roles || [],
-          permissions: payload.permissions || [],
-          token,
-          isAuthenticated: true,
-          status: "authenticated",
-        });
-      },
       logout: () =>
         set({
           user: null,
