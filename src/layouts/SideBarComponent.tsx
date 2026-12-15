@@ -86,8 +86,8 @@ export function AppSidebar() {
     <Sidebar variant="inset">
       <SidebarHeader>
         <div className="flex flex-col items-center gap-2 justify-center pt-4">
-          <img src="/src/assets/react.svg" alt="Logo" className="border border-transparent p-1 rounded-full h-28 w-28" />
-          <span className="font-extrabold text-[#EFE4D2] uppercase">Client App</span>
+          <img src="/logo.svg" alt="Wardrobe" className="h-16 w-16 rounded-2xl shadow-md" />
+          <span className="font-extrabold tracking-wide text-[#EFE4D2] uppercase">Wardrobe</span>
         </div>
       </SidebarHeader>
       <SidebarContent>
