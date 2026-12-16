@@ -32,6 +32,22 @@ export const routes: Router[] = [
         Component: lazy(() => import("@/features/catalogo/pages/CatalogoPage")),
       },
       {
+        path: "/cotizaciones",
+        Component: lazy(() => import("@/features/cotizaciones/pages/CotizacionesPage")),
+      },
+      {
+        path: "/cotizaciones/:id",
+        Component: lazy(() => import("@/features/cotizaciones/pages/CotizacionDetallePage")),
+      },
+      {
+        path: "/pedidos",
+        Component: lazy(() => import("@/features/pedidos/pages/PedidosPage")),
+      },
+      {
+        path: "/pedidos/:id",
+        Component: lazy(() => import("@/features/pedidos/pages/PedidoDetallePage")),
+      },
+      {
         path: "/template",
         Guard: PermissionGuard,
         meta: {
