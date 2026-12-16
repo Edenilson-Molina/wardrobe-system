@@ -12,86 +12,86 @@
 
 @layer base {
   :root {
-    --background: 37, 48%, 88%;
-    --foreground: 222 47% 11%;
+    --background: 36 47% 92%;
+    --foreground: 42 20% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 42 20% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 201 89% 55%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 210 38% 93%;
-    --secondary-foreground: 222 47% 16%;
-    --muted: 210 30% 95%;
-    --muted-foreground: 215 18% 40%;
-    --accent: 194 84% 92%;
-    --accent-foreground: 222 47% 14%;
-    --destructive: 0 78% 56%;
+    --popover-foreground: 42 20% 10%;
+    --primary: 212 44% 14%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 31 44% 34%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 36 30% 89%;
+    --muted-foreground: 37 10% 27%;
+    --accent: 30 34% 54%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 75% 42%;
     --destructive-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
     --warning-foreground: 26 83% 14%;
-    --info: 199 89% 48%;
+    --info: 212 41% 20%;
     --info-foreground: 0 0% 100%;
-    --success: 158 72% 38%;
+    --success: 147 56% 28%;
     --success-foreground: 0 0% 100%;
-    --border: 210 22% 86%;
-    --input: 210 22% 86%;
-    --ring: 201 89% 55%;
+    --border: 38 15% 77%;
+    --input: 38 15% 77%;
+    --ring: 30 34% 54%;
     --radius: 0.75rem;
-    --chart-1: 201 89% 55%;
-    --chart-2: 158 72% 38%;
-    --chart-3: 240 80% 64%;
+    --chart-1: 212 44% 14%;
+    --chart-2: 30 34% 54%;
+    --chart-3: 147 56% 28%;
     --chart-4: 38 92% 50%;
-    --chart-5: 0 78% 56%;
-    --sidebar-background: 208 50% 29%;
-    --sidebar-foreground: 222 47% 12%;
-    --sidebar-primary: 201 89% 55%;
-    --sidebar-primary-foreground: 222 47% 11%;
-    --sidebar-accent: 208 50% 29%;
-    --sidebar-accent-foreground: 222 47% 12%;
-    --sidebar-border: 210 25% 84%;
-    --sidebar-ring: 37 48% 88%;
+    --chart-5: 0 75% 42%;
+    --sidebar-background: 212 44% 14%;
+    --sidebar-foreground: 36 47% 92%;
+    --sidebar-primary: 30 34% 54%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 213 40% 20%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 212 30% 24%;
+    --sidebar-ring: 30 34% 54%;
   }
 
   .dark {
-    --background: 222 47% 7%;
-    --foreground: 210 40% 96%;
-    --card: 222 45% 10%;
-    --card-foreground: 210 40% 96%;
-    --popover: 222 45% 10%;
-    --popover-foreground: 210 40% 96%;
-    --primary: 198 93% 64%;
-    --primary-foreground: 222 47% 8%;
-    --secondary: 218 28% 17%;
-    --secondary-foreground: 210 35% 95%;
-    --muted: 218 24% 15%;
-    --muted-foreground: 215 20% 71%;
-    --accent: 200 60% 18%;
-    --accent-foreground: 196 80% 88%;
-    --destructive: 0 75% 56%;
-    --destructive-foreground: 0 0% 100%;
+    --background: 215 46% 8%;
+    --foreground: 210 38% 95%;
+    --card: 215 43% 12%;
+    --card-foreground: 210 38% 95%;
+    --popover: 215 43% 12%;
+    --popover-foreground: 210 38% 95%;
+    --primary: 211 45% 27%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 29 73% 75%;
+    --secondary-foreground: 29 100% 9%;
+    --muted: 214 42% 15%;
+    --muted-foreground: 212 21% 76%;
+    --accent: 213 39% 19%;
+    --accent-foreground: 210 38% 95%;
+    --destructive: 6 95% 83%;
+    --destructive-foreground: 0 100% 13%;
     --warning: 40 96% 58%;
     --warning-foreground: 32 88% 10%;
-    --info: 199 92% 60%;
-    --info-foreground: 222 47% 9%;
-    --success: 158 69% 45%;
-    --success-foreground: 222 47% 9%;
-    --border: 217 24% 22%;
-    --input: 217 24% 22%;
-    --ring: 198 93% 64%;
-    --chart-1: 198 93% 64%;
-    --chart-2: 158 69% 45%;
-    --chart-3: 262 80% 67%;
+    --info: 215 38% 79%;
+    --info-foreground: 212 56% 11%;
+    --success: 147 56% 42%;
+    --success-foreground: 215 46% 8%;
+    --border: 213 29% 24%;
+    --input: 213 29% 24%;
+    --ring: 211 45% 27%;
+    --chart-1: 211 45% 27%;
+    --chart-2: 29 73% 75%;
+    --chart-3: 147 56% 42%;
     --chart-4: 40 96% 58%;
-    --chart-5: 0 75% 56%;
-    --sidebar-background: 222 44% 11%;
-    --sidebar-foreground: 210 34% 94%;
-    --sidebar-primary: 198 93% 64%;
-    --sidebar-primary-foreground: 222 47% 8%;
-    --sidebar-accent: 200 52% 18%;
-    --sidebar-accent-foreground: 196 80% 88%;
-    --sidebar-border: 217 24% 22%;
-    --sidebar-ring: 198 93% 64%;
+    --chart-5: 6 95% 83%;
+    --sidebar-background: 215 43% 12%;
+    --sidebar-foreground: 210 38% 95%;
+    --sidebar-primary: 29 73% 75%;
+    --sidebar-primary-foreground: 215 46% 8%;
+    --sidebar-accent: 214 42% 15%;
+    --sidebar-accent-foreground: 210 38% 95%;
+    --sidebar-border: 213 29% 24%;
+    --sidebar-ring: 211 45% 27%;
   }
 
   @font-face {
@@ -158,4 +158,87 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+@keyframes atelier-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-atelier-enter {
+  animation: atelier-page-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-atelier-stagger > * {
+  animation: atelier-page-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-atelier-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.animate-atelier-stagger > *:nth-child(2) { animation-delay: 45ms; }
+.animate-atelier-stagger > *:nth-child(3) { animation-delay: 90ms; }
+.animate-atelier-stagger > *:nth-child(4) { animation-delay: 135ms; }
+.animate-atelier-stagger > *:nth-child(5) { animation-delay: 180ms; }
+.animate-atelier-stagger > *:nth-child(6) { animation-delay: 225ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-atelier-enter,
+  .animate-atelier-stagger > * {
+    animation: none;
+  }
+}
+
+/* Scrollbars estilizados para modo claro y oscuro */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180, 136, 93, 0.55) #EFE7DB;
+}
+
+html,
+body {
+  scrollbar-width: auto;
+}
+
+.dark * {
+  scrollbar-color: #2B3B4E #0B131E;
+}
+
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+::-webkit-scrollbar-track {
+  background: #EFE7DB;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #0B131E;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(180, 136, 93, 0.55);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(124, 87, 48, 0.85);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #2B3B4E;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(238, 189, 142, 0.6);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
 }

@@ -19,18 +19,39 @@ const renderRoute = (route: Router, index: number) => {
 		<Route
 			key={index}
 			path={route.path}
-			element={withSuspense(
-				<Layout>
-					{ Guard ? 
-						<Guard permissions={route.meta?.canAccess}>
-							{ route.children ? <Outlet /> : <Component /> }
-						</Guard>
-						: route.children ? <Outlet /> : <Component />
-					}
-				</Layout>
-			)}
+			element={
+				route.Layout ? (
+					withSuspense(
+						<Layout>
+							{withSuspense(
+								Guard ? (
+									<Guard permissions={route.meta?.canAccess}>
+										{route.children ? <Outlet /> : <Component />}
+									</Guard>
+								) : route.children ? (
+									<Outlet />
+								) : (
+									<Component />
+								)
+							)}
+						</Layout>
+					)
+				) : (
+					withSuspense(
+						Guard ? (
+							<Guard permissions={route.meta?.canAccess}>
+								{route.children ? <Outlet /> : <Component />}
+							</Guard>
+						) : route.children ? (
+							<Outlet />
+						) : (
+							<Component />
+						)
+					)
+				)
+			}
 		>
-			{ route.children && renderRoutes(route.children) }
+			{route.children && renderRoutes(route.children)}
 		</Route>
 	);
 };

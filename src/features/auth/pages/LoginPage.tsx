@@ -118,8 +118,11 @@ const LoginPage = () => {
         aria-label="Identidad del taller"
         className="lg:col-span-5 bg-[#142334] text-white flex flex-col justify-between px-6 py-6 lg:px-12 lg:py-8"
       >
-        <header>
-          <WardrobeLogo size={64} showWordmark tone="light" />
+        <header className="flex items-center justify-between gap-3">
+          <WardrobeLogo size={52} showWordmark tone="light" />
+          <span className="lg:hidden text-[11px] font-medium uppercase tracking-[0.08em] text-[#EAF1FF]">
+            cm · Atelier
+          </span>
         </header>
 
         <div className="hidden lg:flex flex-col gap-8 my-auto py-8">

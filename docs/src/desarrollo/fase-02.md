@@ -47,35 +47,35 @@ convencionales en centímetros y sin actividades especiales:
 
 ### 2.2 Infraestructura y Migraciones (`Wardrobe.Infrastructure`)
 
--   [ ] Agregar `DbSet` y configuraciones Fluent API para `Clientes`,
+-   [x] Agregar `DbSet` y configuraciones Fluent API para `Clientes`,
     `Destinatarios`, `TiposPrenda`, `EsquemasMedidas` y
     `MedidasDestinatario` (columnas `jsonb` en PostgreSQL e importes
     `numeric(12,2)`).
--   [ ] Implementar repositorios con búsqueda por nombre y teléfono/datos
+-   [x] Implementar repositorios con búsqueda por nombre y teléfono/datos
     de contacto.
--   [ ] Generar y aplicar migración de EF Core (`Fase2ClientesCatalogo`).
--   [ ] Crear inicializador idempotente del catálogo base (`Pantalón`
+-   [x] Generar y aplicar migración de EF Core (`Fase2ClientesCatalogo`).
+-   [x] Crear inicializador idempotente del catálogo base (`Pantalón`
     \$10.00 y `Camisa` \$7.00 con sus campos requeridos).
 
 ### 2.3 Aplicación y API (`Wardrobe.Application` y `Wardrobe.API`)
 
--   [ ] Implementar casos de uso, DTOs (`Dtos/Clientes/`,
+-   [x] Implementar casos de uso, DTOs (`Dtos/Clientes/`,
     `Dtos/Catalogo/`) y validadores `FluentValidation`.
--   [ ] Validar que la captura de medidas contenga todas las llaves
+-   [x] Validar que la captura de medidas contenga todas las llaves
     obligatorias del `EsquemaMedida` vigente (retornando `HTTP 400` con
     detalle del campo faltante).
--   [ ] Exponer `ClientesController` (`/api/clientes` con búsqueda,
+-   [x] Exponer `ClientesController` (`/api/clientes` con búsqueda,
     destinatarios e historial) y `CatalogoController`
     (`/api/catalogo/tipos-prenda`).
 
 ### 2.4 Frontend móvil y escritorio (`wardrobe-react/`)
 
--   [ ] Crear módulo `src/features/clientes/` (listado con búsqueda,
+-   [x] Crear módulo `src/features/clientes/` (listado con búsqueda,
     alta/edición de cliente, gestión de destinatarios y captura de
     medidas).
--   [ ] Crear módulo `src/features/catalogo/` (consulta y administración
+-   [x] Crear módulo `src/features/catalogo/` (consulta y administración
     de tipos de prenda y campos de medidas).
--   [ ] Conectar rutas protegidas en `src/router/routes.ts` y enlaces en
+-   [x] Conectar rutas protegidas en `src/router/routes.ts` y enlaces en
     `SideBarComponent.tsx`.
 
 ---

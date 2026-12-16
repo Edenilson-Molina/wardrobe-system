@@ -5,12 +5,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142334] dark:focus-visible:ring-[#264363] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-primary-500 text-white shadow hover:bg-primary-600",
+          "bg-[#142334] text-white shadow-sm hover:bg-[#1E3148] dark:bg-[#264363] dark:hover:bg-[#273A54]",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         warning:
@@ -20,11 +20,12 @@ const buttonVariants = cva(
         success:
           "bg-success text-success-foreground shadow-sm hover:bg-success/90",
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+          "border border-[#CDC6BA] bg-white text-[#1E1B14] shadow-sm hover:bg-[#EFE7DB] dark:border-[#2B3B4E] dark:bg-[#162436] dark:text-[#EDF2F7] dark:hover:bg-[#1E2F45]",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border border-[#CDC6BA]/70 bg-[#FBF3E6] text-[#1E1B14] shadow-sm hover:bg-[#EFE7DB] dark:border-[#2B3B4E] dark:bg-[#162436] dark:text-[#EDF2F7] dark:hover:bg-[#1E2F45]",
+        ghost:
+          "text-[#4B463E] hover:bg-[#EFE7DB] hover:text-[#1E1B14] dark:text-[#B4C0CE] dark:hover:bg-[#1E2F45] dark:hover:text-[#EDF2F7]",
+        link: "text-[#7C5730] underline-offset-4 hover:underline dark:text-[#EEBD8E]",
       },
       size: {
         default: "h-9 px-4 py-2",

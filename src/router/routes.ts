@@ -20,6 +20,18 @@ export const routes: Router[] = [
         Component: lazy(() => import("@/features/dashboard/pages/DashboardPage")),
       },
       {
+        path: "/clientes",
+        Component: lazy(() => import("@/features/clientes/pages/ClientesPage")),
+      },
+      {
+        path: "/clientes/:id",
+        Component: lazy(() => import("@/features/clientes/pages/ClienteDetallePage")),
+      },
+      {
+        path: "/catalogo",
+        Component: lazy(() => import("@/features/catalogo/pages/CatalogoPage")),
+      },
+      {
         path: "/template",
         Guard: PermissionGuard,
         meta: {
