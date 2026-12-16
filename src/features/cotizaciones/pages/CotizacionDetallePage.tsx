@@ -1,10 +1,12 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRightCircle,
   CheckCircle2,
   Loader2,
+  Ruler,
   Send,
   XCircle,
 } from "lucide-react";
@@ -13,14 +15,41 @@ import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { getTiposPrendaService } from "@/features/catalogo/services/catalogo.services";
+import { TipoPrendaResponse } from "@/features/catalogo/types/catalogo.interface";
+import {
+  getClienteByIdService,
+  registrarMedidaService,
+} from "@/features/clientes/services/clientes.services";
+import { ClienteDetalle } from "@/features/clientes/types/clientes.interface";
+import { getApiErrorMessage } from "@/utils/apiError";
 import {
   cambiarEstadoCotizacionService,
   convertirCotizacionAPedidoService,
   getCotizacionByIdService,
 } from "../services/cotizaciones.services";
-import { CotizacionCompletaResponse, EstadoCotizacion } from "../types/cotizaciones.interface";
+import {
+  CotizacionCompletaResponse,
+  CotizacionDetalleItemResponse,
+  EstadoCotizacion,
+} from "../types/cotizaciones.interface";
 
 const calcularFechaMinimaInput = () => {
   const cursor = new Date();
@@ -39,6 +68,8 @@ const CotizacionDetallePage = () => {
   const navigate = useNavigate();
 
   const [cotizacion, setCotizacion] = useState<CotizacionCompletaResponse | null>(null);
+  const [clienteDetalle, setClienteDetalle] = useState<ClienteDetalle | null>(null);
+  const [tiposPrenda, setTiposPrenda] = useState<TipoPrendaResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
@@ -46,6 +77,13 @@ const CotizacionDetallePage = () => {
   const [fechaPrometida, setFechaPrometida] = useState(calcularFechaMinimaInput);
   const [anticipo, setAnticipo] = useState("0");
   const [obsPedido, setObsPedido] = useState("");
+
+  const [medidaTarget, setMedidaTarget] = useState<CotizacionDetalleItemResponse | null>(null);
+  const [lugarToma, setLugarToma] = useState("Taller");
+  const [valoresMedidas, setValoresMedidas] = useState<Record<string, string>>({});
+  const [medidaFieldErrors, setMedidaFieldErrors] = useState<Record<string, boolean>>({});
+  const [medidaError, setMedidaError] = useState("");
+  const [isSavingMedida, setIsSavingMedida] = useState(false);
 
   useEffect(() => {
     const cargar = async () => {
@@ -58,6 +96,13 @@ const CotizacionDetallePage = () => {
         if (!data.clienteAutorizadoSinAnticipo && data.totalCotizado > 0) {
           setAnticipo((data.totalCotizado * 0.5).toFixed(2));
         }
+
+        const [clienteRes, tiposRes] = await Promise.all([
+          getClienteByIdService(data.clienteId),
+          getTiposPrendaService(),
+        ]);
+        setClienteDetalle(clienteRes.data);
+        setTiposPrenda(tiposRes.data);
       } catch (error) {
         console.error("Error cargando cotización:", error);
         setErrorMessage("No fue posible cargar la cotización.");
@@ -98,14 +143,76 @@ const CotizacionDetallePage = () => {
       navigate(`/pedidos/${data.id}`);
     } catch (error: unknown) {
       console.error("Error convirtiendo a pedido:", error);
-      const errMsg =
-        (error as { response?: { data?: { detail?: string; message?: string } } })?.response
-          ?.data?.detail ||
-        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        "No fue posible convertir la cotización en pedido.";
-      setErrorMessage(errMsg);
+      setErrorMessage(
+        getApiErrorMessage(error, "No fue posible convertir la cotización en pedido.")
+      );
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const getUltimaMedida = (destinatarioId: string, tipoPrendaId: string) => {
+    const dest = clienteDetalle?.destinatarios.find((d) => d.id === destinatarioId);
+    return dest?.medidas.find((m) => m.tipoPrendaId === tipoPrendaId) ?? null;
+  };
+
+  const abrirModalMedidas = (item: CotizacionDetalleItemResponse) => {
+    const existente = getUltimaMedida(item.destinatarioId, item.tipoPrendaId);
+    const tipo = tiposPrenda.find((t) => t.id === item.tipoPrendaId);
+    const inicial: Record<string, string> = {};
+    for (const campo of tipo?.esquemaActivo?.camposRequeridos ?? []) {
+      inicial[campo] = existente?.valores?.[campo] != null ? String(existente.valores[campo]) : "";
+    }
+    setValoresMedidas(inicial);
+    setMedidaFieldErrors({});
+    setMedidaError("");
+    setLugarToma(existente?.lugarToma || "Taller");
+    setMedidaTarget(item);
+  };
+
+  const onSaveMedidaSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!cotizacion || !medidaTarget) return;
+
+    const tipo = tiposPrenda.find((t) => t.id === medidaTarget.tipoPrendaId);
+    const campos = tipo?.esquemaActivo?.camposRequeridos ?? [];
+    const numericValores: Record<string, number> = {};
+    const invalids: Record<string, boolean> = {};
+
+    for (const campo of campos) {
+      const val = Number(valoresMedidas[campo]);
+      if (!valoresMedidas[campo] || Number.isNaN(val) || val <= 0) {
+        invalids[campo] = true;
+      } else {
+        numericValores[campo] = val;
+      }
+    }
+
+    if (Object.keys(invalids).length > 0) {
+      setMedidaFieldErrors(invalids);
+      setMedidaError("Ingresa medidas válidas (mayores a 0) en todos los campos marcados.");
+      return;
+    }
+
+    try {
+      setIsSavingMedida(true);
+      setMedidaError("");
+      await registrarMedidaService(cotizacion.clienteId, medidaTarget.destinatarioId, {
+        tipoPrendaId: medidaTarget.tipoPrendaId,
+        valores: numericValores,
+        lugarToma,
+      });
+
+      const { data: clienteActualizado } = await getClienteByIdService(cotizacion.clienteId);
+      setClienteDetalle(clienteActualizado);
+      setMedidaTarget(null);
+    } catch (error) {
+      console.error("Error guardando medidas:", error);
+      setMedidaError(
+        getApiErrorMessage(error, "No fue posible guardar las medidas.")
+      );
+    } finally {
+      setIsSavingMedida(false);
     }
   };
 
@@ -282,7 +389,57 @@ const CotizacionDetallePage = () => {
               </Link>
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-6">
+            {/* Checklist rápido de medidas por prenda */}
+            <div className="space-y-2.5 rounded-xl border border-[#CDC6BA]/70 bg-[#FBF3E6]/60 p-4 dark:border-[#2B3B4E] dark:bg-[#162436]/50">
+              <div className="flex items-center gap-2">
+                <Ruler className="h-4 w-4 text-[#7C5730] dark:text-[#EEBD8E]" />
+                <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE]">
+                  Verificación de medidas antes de confirmar
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {cotizacion.detalles.map((item) => {
+                  const medida = getUltimaMedida(item.destinatarioId, item.tipoPrendaId);
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex flex-col justify-between gap-2 rounded-lg border border-[#CDC6BA]/60 bg-white px-3.5 py-2.5 dark:border-[#2B3B4E] dark:bg-[#111C2B] sm:flex-row sm:items-center"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        {medida ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1F6E43] dark:text-[#7CE0A6]" />
+                        ) : (
+                          <AlertTriangle className="h-4 w-4 shrink-0 text-[#B4885D] dark:text-[#EEBD8E]" />
+                        )}
+                        <div className="text-sm">
+                          <span className="font-medium text-[#1E1B14] dark:text-[#EDF2F7]">
+                            {item.tipoPrendaNombre} · {item.destinatarioNombre}
+                          </span>
+                          <p className="text-xs text-[#4B463E] dark:text-[#B4C0CE]">
+                            {medida
+                              ? `Medidas listas (${new Date(medida.fechaToma).toLocaleDateString()})`
+                              : "Faltan medidas registradas"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={medida ? "outline" : "default"}
+                        onClick={() => abrirModalMedidas(item)}
+                      >
+                        <Ruler className="h-3.5 w-3.5" />
+                        {medida ? "Actualizar" : "Tomar medidas ahora"}
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             <form onSubmit={onConvertirSubmit} className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="ped-fecha">Fecha prometida (mín. 3 días hábiles)</Label>
@@ -323,7 +480,16 @@ const CotizacionDetallePage = () => {
               </div>
 
               <div className="flex justify-end sm:col-span-3">
-                <Button type="submit" className="h-11 px-6" disabled={isUpdating}>
+                <Button
+                  type="submit"
+                  className="h-11 px-6"
+                  disabled={
+                    isUpdating ||
+                    cotizacion.detalles.some(
+                      (item) => !getUltimaMedida(item.destinatarioId, item.tipoPrendaId)
+                    )
+                  }
+                >
                   {isUpdating ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -341,6 +507,90 @@ const CotizacionDetallePage = () => {
           </CardContent>
         </Card>
       )}
+
+      {/* Modal rápido de toma de medidas sin salir de la cotización */}
+      <Dialog open={Boolean(medidaTarget)} onOpenChange={(open) => !open && setMedidaTarget(null)}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>
+              Tomar medidas · {medidaTarget?.tipoPrendaNombre}
+            </DialogTitle>
+            <DialogDescription>
+              Destinatario: {medidaTarget?.destinatarioNombre} (valores en centímetros).
+            </DialogDescription>
+          </DialogHeader>
+
+          {medidaError && (
+            <p className="rounded-lg border border-[#BA1A1A]/40 bg-[#FFDAD6] px-3 py-2 text-xs font-medium text-[#410002] dark:border-[#FFB4AB]/40 dark:bg-[#93000A]/50 dark:text-[#FFDAD6]">
+              {medidaError}
+            </p>
+          )}
+
+          <form onSubmit={onSaveMedidaSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label>Lugar de toma</Label>
+              <Select value={lugarToma} onValueChange={setLugarToma}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Taller">Taller</SelectItem>
+                  <SelectItem value="Domicilio">Domicilio</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {(
+                tiposPrenda.find((t) => t.id === medidaTarget?.tipoPrendaId)?.esquemaActivo
+                  ?.camposRequeridos ?? []
+              ).map((campo) => (
+                <div key={campo} className="space-y-1">
+                  <Label htmlFor={`modal-medida-${campo}`} className="capitalize">
+                    {campo.replace(/_/g, " ")} (cm)
+                  </Label>
+                  <Input
+                    id={`modal-medida-${campo}`}
+                    type="number"
+                    step="0.1"
+                    min="0.1"
+                    aria-invalid={Boolean(medidaFieldErrors[campo])}
+                    value={valoresMedidas[campo] ?? ""}
+                    onChange={(e) => {
+                      setMedidaFieldErrors((prev) => ({ ...prev, [campo]: false }));
+                      setValoresMedidas((prev) => ({
+                        ...prev,
+                        [campo]: e.target.value,
+                      }));
+                    }}
+                    className="h-10 rounded-[10px]"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setMedidaTarget(null)}
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={isSavingMedida}>
+                {isSavingMedida ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Guardando...
+                  </>
+                ) : (
+                  "Guardar medidas"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

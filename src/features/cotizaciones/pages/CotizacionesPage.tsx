@@ -8,6 +8,7 @@ import {
   Scissors,
   Search,
   Trash2,
+  UserPlus,
   X,
 } from "lucide-react";
 
@@ -18,6 +19,14 @@ import { getApiErrorMessage } from "@/utils/apiError";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -30,6 +39,7 @@ import {
 import { getTiposPrendaService } from "@/features/catalogo/services/catalogo.services";
 import { TipoPrendaResponse } from "@/features/catalogo/types/catalogo.interface";
 import {
+  addDestinatarioService,
   getClienteByIdService,
   searchClientesService,
 } from "@/features/clientes/services/clientes.services";
@@ -101,6 +111,13 @@ const CotizacionesPage = () => {
   const [lineas, setLineas] = useState<LineaDraft[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
+
+  const [showNewDestModal, setShowNewDestModal] = useState(false);
+  const [activeLineKeyForDest, setActiveLineKeyForDest] = useState<string | null>(null);
+  const [newDestNombre, setNewDestNombre] = useState("");
+  const [newDestRelacion, setNewDestRelacion] = useState("");
+  const [newDestError, setNewDestError] = useState("");
+  const [isCreatingDest, setIsCreatingDest] = useState(false);
 
   const cargarCotizaciones = async (search?: string, estado?: EstadoCotizacion | "") => {
     try {
@@ -203,6 +220,62 @@ const CotizacionesPage = () => {
 
   const eliminarLinea = (key: string) => {
     setLineas((prev) => prev.filter((l) => l.key !== key));
+  };
+
+  const abrirNuevoDestinatario = (lineKey: string | null = null) => {
+    setActiveLineKeyForDest(lineKey);
+    setNewDestNombre("");
+    setNewDestRelacion("");
+    setNewDestError("");
+    setShowNewDestModal(true);
+  };
+
+  const onCreateDestinatarioSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!clienteId) return;
+    if (!newDestNombre.trim()) {
+      setNewDestError("El nombre del destinatario es obligatorio.");
+      return;
+    }
+
+    try {
+      setIsCreatingDest(true);
+      setNewDestError("");
+      const { data: creado } = await addDestinatarioService(clienteId, {
+        nombre: newDestNombre.trim(),
+        relacion: newDestRelacion.trim() || null,
+      });
+
+      setDestinatarios((prev) => [...prev, creado]);
+
+      if (activeLineKeyForDest) {
+        actualizarLinea(activeLineKeyForDest, "destinatarioId", creado.id);
+      } else if (lineas.length === 0 && tiposPrenda.length > 0) {
+        setLineas([
+          {
+            key: crypto.randomUUID(),
+            destinatarioId: creado.id,
+            tipoPrendaId: tiposPrenda[0].id,
+            cantidad: 1,
+            tipoAjuste: "Ninguno",
+            valorAjuste: 0,
+            complejidad: "Basica",
+            telaPorCliente: false,
+            costoMaterialesReal: 0,
+            notas: "",
+          },
+        ]);
+      }
+
+      setShowNewDestModal(false);
+    } catch (error) {
+      console.error("Error creando destinatario:", error);
+      setNewDestError(
+        getApiErrorMessage(error, "No fue posible registrar el destinatario.")
+      );
+    } finally {
+      setIsCreatingDest(false);
+    }
   };
 
   const onCreateSubmit = async (event: FormEvent) => {
@@ -372,12 +445,20 @@ const CotizacionesPage = () => {
               </div>
 
               {clienteId && destinatarios.length === 0 && (
-                <p className="rounded-xl border border-[#B4885D]/40 bg-[#FFEEE0]/60 px-4 py-3 text-sm text-[#472A06] dark:bg-[#332414]/60 dark:text-[#FFDCBD]">
-                  Este cliente aún no tiene destinatarios registrados.{" "}
-                  <Link to={`/clientes/${clienteId}`} className="font-semibold underline">
+                <div className="flex flex-col justify-between gap-3 rounded-xl border border-[#B4885D]/40 bg-[#FFEEE0]/60 px-4 py-3 text-sm text-[#472A06] dark:bg-[#332414]/60 dark:text-[#FFDCBD] sm:flex-row sm:items-center">
+                  <span>
+                    Este cliente aún no tiene destinatarios registrados. Puedes crearlo aquí mismo sin salir de la cotización.
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => abrirNuevoDestinatario(null)}
+                    className="shrink-0"
+                  >
+                    <UserPlus className="h-4 w-4" />
                     Agregar destinatario
-                  </Link>
-                </p>
+                  </Button>
+                </div>
               )}
 
               {lineas.length > 0 && (
@@ -398,7 +479,17 @@ const CotizacionesPage = () => {
                       className="grid gap-3 rounded-xl border border-[#CDC6BA]/70 bg-[#FBF3E6]/60 p-4 dark:border-[#2B3B4E] dark:bg-[#162436]/60 sm:grid-cols-6"
                     >
                       <div className="sm:col-span-2 space-y-1">
-                        <Label>Destinatario #{idx + 1}</Label>
+                        <div className="flex items-center justify-between gap-2">
+                          <Label>Destinatario #{idx + 1}</Label>
+                          <button
+                            type="button"
+                            onClick={() => abrirNuevoDestinatario(linea.key)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#7C5730] hover:underline dark:text-[#EEBD8E]"
+                          >
+                            <UserPlus className="h-3.5 w-3.5" />
+                            Nuevo
+                          </button>
+                        </div>
                         <Select
                           value={linea.destinatarioId}
                           onValueChange={(value) =>
@@ -432,7 +523,7 @@ const CotizacionesPage = () => {
                           <SelectContent>
                             {tiposPrenda.map((t) => (
                               <SelectItem key={t.id} value={t.id}>
-                                {t.nombre} (${t.precioBase.toFixed(2)})
+                                {t.nombre} · {t.genero} (${t.precioBase.toFixed(2)})
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -602,106 +693,171 @@ const CotizacionesPage = () => {
         </Card>
       )}
 
-      {/* Filtros y búsqueda */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void cargarCotizaciones(query, estadoFiltro);
-        }}
-        className="flex flex-col gap-3 sm:flex-row sm:items-center"
-      >
-        <div className="relative flex flex-1 items-center">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 h-5 w-5 text-[#4B463E] dark:text-[#B4C0CE]"
-          />
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por correlativo (COT-...) o cliente…"
-            className="h-11 rounded-[10px] pl-11"
-          />
-        </div>
-        <Select
-          value={estadoFiltro || "ALL"}
-          onValueChange={(value) => {
-            const val = value === "ALL" ? "" : (value as EstadoCotizacion);
-            setEstadoFiltro(val);
-            void cargarCotizaciones(query, val);
-          }}
-        >
-          <SelectTrigger aria-label="Filtrar por estado" className="sm:w-52">
-            <SelectValue placeholder="Todos los estados" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">Todos los estados</SelectItem>
-            <SelectItem value="Borrador">Borrador</SelectItem>
-            <SelectItem value="Enviada">Enviada</SelectItem>
-            <SelectItem value="Aceptada">Aceptada</SelectItem>
-            <SelectItem value="Rechazada">Rechazada</SelectItem>
-            <SelectItem value="Vencida">Vencida</SelectItem>
-          </SelectContent>
-        </Select>
-        <Button type="submit" className="h-11 px-6">
-          Buscar
-        </Button>
-      </form>
-
-      {isLoading ? (
-        <div role="status" aria-live="polite" className="flex items-center gap-2 text-sm text-[#4B463E] dark:text-[#B4C0CE]">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Cargando cotizaciones...</span>
-        </div>
-      ) : cotizaciones.length === 0 ? (
-        <EmptyState
-          icon={FileText}
-          title="Sin cotizaciones registradas"
-          description="No encontramos cotizaciones que coincidan con tu búsqueda. Crea una nueva cotización para empezar."
-          action={
-            <Button type="button" onClick={abrirFormulario}>
-              <Plus className="h-4 w-4" />
-              Nueva cotización
-            </Button>
-          }
-        />
-      ) : (
-        <section className="animate-atelier-stagger grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {cotizaciones.map((cot) => (
-            <Link
-              key={cot.id}
-              to={`/cotizaciones/${cot.id}`}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-[#CDC6BA]/60 bg-white p-5 shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)] transition-all hover:border-[#142334]/40 active:scale-[0.98] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:hover:border-[#EEBD8E]/50"
+      {!showForm && (
+        <>
+          {/* Filtros y búsqueda */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void cargarCotizaciones(query, estadoFiltro);
+            }}
+            className="flex flex-col gap-3 sm:flex-row sm:items-center"
+          >
+            <div className="relative flex flex-1 items-center">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 h-5 w-5 text-[#4B463E] dark:text-[#B4C0CE]"
+              />
+              <Input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Buscar por correlativo (COT-...) o cliente…"
+                className="h-11 rounded-[10px] pl-11"
+              />
+            </div>
+            <Select
+              value={estadoFiltro || "ALL"}
+              onValueChange={(value) => {
+                const val = value === "ALL" ? "" : (value as EstadoCotizacion);
+                setEstadoFiltro(val);
+                void cargarCotizaciones(query, val);
+              }}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5EDE1] text-[#7C5730] dark:bg-[#162436] dark:text-[#EEBD8E]">
-                    <FileText className="h-5 w-5" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-[0.06em] tabular-nums text-[#7C5730] dark:text-[#EEBD8E]">
-                      {cot.correlativo}
-                    </p>
-                    <h2 className="truncate text-base font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
-                      {cot.clienteNombre}
-                    </h2>
-                  </div>
-                </div>
-                <ChevronRight className="h-5 w-5 shrink-0 text-[#4B463E] dark:text-[#B4C0CE]" />
-              </div>
+              <SelectTrigger aria-label="Filtrar por estado" className="sm:w-52">
+                <SelectValue placeholder="Todos los estados" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">Todos los estados</SelectItem>
+                <SelectItem value="Borrador">Borrador</SelectItem>
+                <SelectItem value="Enviada">Enviada</SelectItem>
+                <SelectItem value="Aceptada">Aceptada</SelectItem>
+                <SelectItem value="Rechazada">Rechazada</SelectItem>
+                <SelectItem value="Vencida">Vencida</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button type="submit" className="h-11 px-6">
+              Buscar
+            </Button>
+          </form>
 
-              <div className="flex items-center justify-between border-t border-[#CDC6BA]/40 pt-3 dark:border-[#2B3B4E]/40">
-                <Badge variant="outline" className={ESTADO_BADGE_MAP[cot.estado]}>
-                  {cot.estado}
-                </Badge>
-                <span className="text-base font-semibold tabular-nums text-[#1E1B14] dark:text-[#EDF2F7]">
-                  ${cot.totalCotizado.toFixed(2)}
-                </span>
-              </div>
-            </Link>
-          ))}
-        </section>
+          {isLoading ? (
+            <div role="status" aria-live="polite" className="flex items-center gap-2 text-sm text-[#4B463E] dark:text-[#B4C0CE]">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Cargando cotizaciones...</span>
+            </div>
+          ) : cotizaciones.length === 0 ? (
+            <EmptyState
+              icon={FileText}
+              title="Sin cotizaciones registradas"
+              description="No encontramos cotizaciones que coincidan con tu búsqueda. Crea una nueva cotización para empezar."
+              action={
+                <Button type="button" onClick={abrirFormulario}>
+                  <Plus className="h-4 w-4" />
+                  Nueva cotización
+                </Button>
+              }
+            />
+          ) : (
+            <section className="animate-atelier-stagger grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {cotizaciones.map((cot) => (
+                <Link
+                  key={cot.id}
+                  to={`/cotizaciones/${cot.id}`}
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-[#CDC6BA]/60 bg-white p-5 shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)] transition-all hover:border-[#142334]/40 active:scale-[0.98] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:hover:border-[#EEBD8E]/50"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5EDE1] text-[#7C5730] dark:bg-[#162436] dark:text-[#EEBD8E]">
+                        <FileText className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold uppercase tracking-[0.06em] tabular-nums text-[#7C5730] dark:text-[#EEBD8E]">
+                          {cot.correlativo}
+                        </p>
+                        <h2 className="truncate text-base font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
+                          {cot.clienteNombre}
+                        </h2>
+                      </div>
+                    </div>
+                    <ChevronRight className="h-5 w-5 shrink-0 text-[#4B463E] dark:text-[#B4C0CE]" />
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-[#CDC6BA]/40 pt-3 dark:border-[#2B3B4E]/40">
+                    <Badge variant="outline" className={ESTADO_BADGE_MAP[cot.estado]}>
+                      {cot.estado}
+                    </Badge>
+                    <span className="text-base font-semibold tabular-nums text-[#1E1B14] dark:text-[#EDF2F7]">
+                      ${cot.totalCotizado.toFixed(2)}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </section>
+          )}
+        </>
       )}
+
+      <Dialog open={showNewDestModal} onOpenChange={setShowNewDestModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nuevo destinatario</DialogTitle>
+            <DialogDescription>
+              Registra a la persona que usará la prenda sin salir de esta cotización.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={onCreateDestinatarioSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="quick-dest-nombre">Nombre *</Label>
+              <Input
+                id="quick-dest-nombre"
+                aria-invalid={Boolean(newDestError)}
+                value={newDestNombre}
+                onChange={(e) => {
+                  setNewDestError("");
+                  setNewDestNombre(e.target.value);
+                }}
+                placeholder="Ej. Luis Mendoza"
+                className="h-11 rounded-[10px]"
+              />
+              {newDestError && (
+                <p className="text-xs font-medium text-[#BA1A1A] dark:text-[#FFB4AB]">
+                  {newDestError}
+                </p>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="quick-dest-relacion">Relación (opcional)</Label>
+              <Input
+                id="quick-dest-relacion"
+                value={newDestRelacion}
+                onChange={(e) => setNewDestRelacion(e.target.value)}
+                placeholder="Ej. Hijo, Titular, Hermano"
+                className="h-11 rounded-[10px]"
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowNewDestModal(false)}
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={isCreatingDest}>
+                {isCreatingDest ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Guardando...
+                  </>
+                ) : (
+                  "Guardar destinatario"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
