@@ -22,6 +22,8 @@ import {
 import {
   Box,
   ChevronRight,
+  ClipboardList,
+  FileText,
   Loader2,
   type LucideIcon,
   Ruler,
@@ -35,7 +37,7 @@ import { WardrobeLogo } from "@/components/shared/WardrobeLogo";
 import { logoutService } from "@/features/auth/services/auth.services";
 import { useSessionStore } from "@/store/session.store";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 
 interface SidebarNavItem {
   title: string;
@@ -53,19 +55,39 @@ const menuItems: Array<{ seccion: string; data: SidebarNavItem[] }> = [
         url: "/",
         icon: Box,
       },
+    ],
+  },
+  {
+    seccion: "Comercial",
+    data: [
       {
         title: "Clientes",
         url: "/clientes",
         icon: Users,
       },
       {
+        title: "Cotizaciones",
+        url: "/cotizaciones",
+        icon: FileText,
+      },
+      {
+        title: "Pedidos",
+        url: "/pedidos",
+        icon: ClipboardList,
+      },
+    ],
+  },
+  {
+    seccion: "Configuración",
+    data: [
+      {
         title: "Catálogo y medidas",
         url: "/catalogo",
         icon: Ruler,
       },
-    ]
+    ],
   },
-]
+];
 
 export function AppSidebar() {
   const logout = useSessionStore((state) => state.logout);
@@ -111,81 +133,89 @@ export function AppSidebar() {
           </div>
         </div>
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            {menuItems.map((section) => (
-              <Fragment key={section.seccion}>
-                <SidebarGroupLabel className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#EAF1FF]/70 dark:text-[#D4E4FB]/60 px-3">
-                  {section.seccion}
-                </SidebarGroupLabel>
-                {section.data.map((item) => {
-                  const isCurrent = item.url === currentPath;
-                  if (item.items) {
-                    return (
-                      <Collapsible
-                        key={item.title}
-                        asChild
-                        defaultOpen={isRouteActive(item.items)}
-                        className="group/collapsible"
-                      >
-                        <SidebarMenuItem className={isRouteActive(item.items) ? "px-2" : "px-3"}>
-                          <CollapsibleTrigger asChild>
-                            <SidebarMenuButton tooltip={item.title}>
-                              {item.icon && <item.icon className="!size-5 text-[#EAF1FF] dark:text-[#D4E4FB]" />}
-                              <span className="font-medium text-white">{item.title}</span>
-                              <ChevronRight className="ml-auto text-[#EAF1FF] transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-                            </SidebarMenuButton>
-                          </CollapsibleTrigger>
-                          <CollapsibleContent className="m-1">
-                            <SidebarMenuSub>
-                              {item.items?.map((subItem) => (
-                                <SidebarMenuSubItem key={subItem.title}>
-                                  <SidebarMenuSubButton asChild isActive={subItem.url === currentPath}>
-                                    <Link to={subItem.url}>
-                                      <span className="text-[#EAF1FF]">{subItem.title}</span>
-                                    </Link>
-                                  </SidebarMenuSubButton>
-                                </SidebarMenuSubItem>
-                              ))}
-                            </SidebarMenuSub>
-                          </CollapsibleContent>
-                        </SidebarMenuItem>
-                      </Collapsible>
-                    );
-                  }
+      <SidebarContent className="px-2">
+        {menuItems.map((section, sectionIndex) => (
+          <SidebarGroup
+            key={section.seccion}
+            className={
+              sectionIndex > 0
+                ? "mt-1 border-t border-white/10 pt-3 dark:border-[#2B3B4E]/50"
+                : ""
+            }
+          >
+            <SidebarGroupLabel className="px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#EAF1FF]/65 dark:text-[#D4E4FB]/60">
+              {section.seccion}
+            </SidebarGroupLabel>
+            <SidebarMenu>
+              {section.data.map((item) => {
+                const isCurrent =
+                  item.url === "/"
+                    ? currentPath === "/"
+                    : currentPath.startsWith(item.url);
+                if (item.items) {
                   return (
-                    <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        asChild
-                        tooltip={item.title}
-                        isActive={isCurrent}
-                        className={
-                          isCurrent
-                            ? "rounded-md bg-[#1E3148] dark:bg-[#162436] text-white border border-white/15 dark:border-[#2B3B4E] px-3 py-2 font-medium hover:bg-[#1E3148] dark:hover:bg-[#1E2F45]"
-                            : "rounded-md text-[#EAF1FF]/85 dark:text-[#D4E4FB]/85 px-3 py-2 font-medium hover:bg-[#1E3148]/60 dark:hover:bg-[#162436]/70 hover:text-white"
-                        }
-                      >
-                        <Link to={item.url} className="flex items-center gap-3">
-                          {item.icon && (
-                            <item.icon
-                              className={`!size-5 ${
-                                isCurrent
-                                  ? "text-[#B4885D] dark:text-[#EEBD8E]"
-                                  : "text-[#EAF1FF]/80 dark:text-[#D4E4FB]/80"
-                              }`}
-                            />
-                          )}
-                          <span>{item.title}</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
+                    <Collapsible
+                      key={item.title}
+                      asChild
+                      defaultOpen={isRouteActive(item.items)}
+                      className="group/collapsible"
+                    >
+                      <SidebarMenuItem className={isRouteActive(item.items) ? "px-2" : "px-3"}>
+                        <CollapsibleTrigger asChild>
+                          <SidebarMenuButton tooltip={item.title}>
+                            {item.icon && <item.icon className="!size-5 text-[#EAF1FF] dark:text-[#D4E4FB]" />}
+                            <span className="font-medium text-white">{item.title}</span>
+                            <ChevronRight className="ml-auto text-[#EAF1FF] transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                          </SidebarMenuButton>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="m-1">
+                          <SidebarMenuSub>
+                            {item.items?.map((subItem) => (
+                              <SidebarMenuSubItem key={subItem.title}>
+                                <SidebarMenuSubButton asChild isActive={subItem.url === currentPath}>
+                                  <Link to={subItem.url}>
+                                    <span className="text-[#EAF1FF]">{subItem.title}</span>
+                                  </Link>
+                                </SidebarMenuSubButton>
+                              </SidebarMenuSubItem>
+                            ))}
+                          </SidebarMenuSub>
+                        </CollapsibleContent>
+                      </SidebarMenuItem>
+                    </Collapsible>
                   );
-                })}
-              </Fragment>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
+                }
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      tooltip={item.title}
+                      isActive={isCurrent}
+                      className={
+                        isCurrent
+                          ? "rounded-md bg-[#1E3148] dark:bg-[#162436] text-white border border-white/15 dark:border-[#2B3B4E] px-3 py-2 font-medium hover:bg-[#1E3148] dark:hover:bg-[#1E2F45]"
+                          : "rounded-md text-[#EAF1FF]/85 dark:text-[#D4E4FB]/85 px-3 py-2 font-medium hover:bg-[#1E3148]/60 dark:hover:bg-[#162436]/70 hover:text-white"
+                      }
+                    >
+                      <Link to={item.url} className="flex items-center gap-3">
+                        {item.icon && (
+                          <item.icon
+                            className={`!size-5 ${
+                              isCurrent
+                                ? "text-[#B4885D] dark:text-[#EEBD8E]"
+                                : "text-[#EAF1FF]/80 dark:text-[#D4E4FB]/80"
+                            }`}
+                          />
+                        )}
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
       <SidebarFooter className="flex h-16 shrink-0 items-center justify-center border-t border-white/10 px-4 dark:border-[#2B3B4E]/50">
         <Button

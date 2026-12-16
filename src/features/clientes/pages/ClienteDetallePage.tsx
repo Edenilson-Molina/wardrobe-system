@@ -21,6 +21,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { PERMISSIONS } from "@/constants/permissions";
 import { getTiposPrendaService } from "@/features/catalogo/services/catalogo.services";
 import { TipoPrendaResponse } from "@/features/catalogo/types/catalogo.interface";
@@ -323,34 +330,37 @@ const ClienteDetallePage = () => {
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div className="space-y-1.5">
                         <Label htmlFor={`tipo-${dest.id}`}>Tipo de prenda</Label>
-                        <select
-                          id={`tipo-${dest.id}`}
+                        <Select
                           value={selectedTipoId}
-                          onChange={(e) => {
-                            setSelectedTipoId(e.target.value);
+                          onValueChange={(value) => {
+                            setSelectedTipoId(value);
                             setValoresMedidas({});
                           }}
-                          className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                         >
-                          {tiposPrenda.map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.nombre}
-                            </option>
-                          ))}
-                        </select>
+                          <SelectTrigger id={`tipo-${dest.id}`}>
+                            <SelectValue placeholder="Selecciona una prenda" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {tiposPrenda.map((t) => (
+                              <SelectItem key={t.id} value={t.id}>
+                                {t.nombre}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </div>
 
                       <div className="space-y-1.5">
                         <Label htmlFor={`lugar-${dest.id}`}>Lugar de toma</Label>
-                        <select
-                          id={`lugar-${dest.id}`}
-                          value={lugarToma}
-                          onChange={(e) => setLugarToma(e.target.value)}
-                          className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                        >
-                          <option value="Taller">Taller</option>
-                          <option value="Domicilio">Domicilio</option>
-                        </select>
+                        <Select value={lugarToma} onValueChange={setLugarToma}>
+                          <SelectTrigger id={`lugar-${dest.id}`}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Taller">Taller</SelectItem>
+                            <SelectItem value="Domicilio">Domicilio</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                     </div>
 

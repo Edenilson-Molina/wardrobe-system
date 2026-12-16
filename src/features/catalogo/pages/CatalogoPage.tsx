@@ -1,5 +1,8 @@
 import { FormEvent, useEffect, useState } from "react";
-import { Check, Loader2, Pencil, Ruler, Scissors, Shirt, X } from "lucide-react";
+import { Check, Loader2, Pencil, Ruler, Scissors, X } from "lucide-react";
+
+import { ErrorBanner } from "@/components/shared/ErrorBanner";
+import { GarmentIcon } from "@/components/shared/GarmentIcon";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -100,14 +103,7 @@ const CatalogoPage = () => {
         </div>
       </section>
 
-      {errorMessage && (
-        <p
-          role="alert"
-          className="rounded-xl border border-[#BA1A1A]/40 bg-[#FFDAD6]/60 px-4 py-3 text-sm text-[#410002] dark:border-[#FFB4AB]/40 dark:bg-[#93000A]/40 dark:text-[#FFDAD6]"
-        >
-          {errorMessage}
-        </p>
-      )}
+      <ErrorBanner message={errorMessage} onDismiss={() => setErrorMessage("")} />
 
       {isLoading ? (
         <div className="flex items-center gap-2 text-sm text-[#4B463E] dark:text-[#B4C0CE]">
@@ -127,8 +123,8 @@ const CatalogoPage = () => {
               <header className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#F5EDE1] dark:bg-[#162436]">
-                    <Shirt
-                      aria-hidden="true"
+                    <GarmentIcon
+                      codigoOrNombre={tipo.codigo || tipo.nombre}
                       className="h-5 w-5 text-[#7C5730] dark:text-[#EEBD8E]"
                     />
                   </div>

@@ -1,5 +1,5 @@
 import { PropsWithChildren } from "react";
-import { Box, Ruler, Users } from "lucide-react";
+import { Box, ClipboardList, FileText, Ruler, Users } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -10,6 +10,8 @@ import { useSessionStore } from "@/store/session.store";
 const MOBILE_TABS = [
   { label: "Inicio", url: "/", icon: Box },
   { label: "Clientes", url: "/clientes", icon: Users },
+  { label: "Cotiz.", url: "/cotizaciones", icon: FileText },
+  { label: "Pedidos", url: "/pedidos", icon: ClipboardList },
   { label: "Catálogo", url: "/catalogo", icon: Ruler },
 ];
 
@@ -49,9 +51,9 @@ const MainLayout = ({ children }: PropsWithChildren) => {
         {/* Barra de navegación inferior flotante estilo iOS */}
         <nav
           aria-label="Navegación principal móvil"
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-30 mx-auto max-w-sm rounded-full border border-[#CDC6BA]/70 bg-white/90 p-1.5 shadow-[0_14px_32px_-10px_rgba(20,35,52,0.22)] backdrop-blur-md dark:border-[#2B3B4E]/80 dark:bg-[#111C2B]/90 dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.55)] md:hidden"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-30 mx-auto max-w-md rounded-full border border-[#CDC6BA]/70 bg-white/90 p-1.5 shadow-[0_14px_32px_-10px_rgba(20,35,52,0.22)] backdrop-blur-md dark:border-[#2B3B4E]/80 dark:bg-[#111C2B]/90 dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.55)] md:hidden"
         >
-          <div className="grid grid-cols-3 gap-1">
+          <div className="grid grid-cols-5 gap-1">
             {MOBILE_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive =

@@ -8,8 +8,12 @@ import {
   Plus,
   Scissors,
   Search,
+  Users,
   X,
 } from "lucide-react";
+
+import { EmptyState } from "@/components/shared/EmptyState";
+import { ErrorBanner } from "@/components/shared/ErrorBanner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -141,14 +145,7 @@ const ClientesPage = () => {
         </Button>
       </section>
 
-      {errorMessage && (
-        <p
-          role="alert"
-          className="rounded-xl border border-[#BA1A1A]/40 bg-[#FFDAD6]/60 px-4 py-3 text-sm text-[#410002] dark:border-[#FFB4AB]/40 dark:bg-[#93000A]/40 dark:text-[#FFDAD6]"
-        >
-          {errorMessage}
-        </p>
-      )}
+      <ErrorBanner message={errorMessage} onDismiss={() => setErrorMessage("")} />
 
       {showCreateForm && (
         <Card className="animate-atelier-enter rounded-2xl border-[#CDC6BA]/60 bg-white shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)]">
@@ -269,13 +266,17 @@ const ClientesPage = () => {
           <span>Cargando clientes...</span>
         </div>
       ) : clientes.length === 0 ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="rounded-2xl border border-[#CDC6BA]/60 bg-white py-12 text-center text-sm text-[#4B463E] shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:text-[#B4C0CE]"
-        >
-          No se encontraron clientes registrados.
-        </div>
+        <EmptyState
+          icon={Users}
+          title="Sin clientes encontrados"
+          description="No hay clientes registrados que coincidan con el filtro actual."
+          action={
+            <Button type="button" onClick={() => setShowCreateForm(true)}>
+              <Plus className="h-4 w-4" />
+              Nuevo cliente
+            </Button>
+          }
+        />
       ) : (
         <section
           aria-label="Resultados de clientes"
