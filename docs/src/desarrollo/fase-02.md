@@ -17,15 +17,15 @@ El catálogo inicial del MVP arranca con prendas de hombre, medidas
 convencionales en centímetros y sin actividades especiales:
 
   -----------------------------------------------------------------------
-  Tipo de prenda     Mano de obra  Campos requeridos en `JSONB` (cm)
-                     base          
-  ------------------ ------------- --------------------------------------
-  **Pantalón         \$10.00       `cintura`, `cadera`, `tiro`,
-  (hombre)**                       `largo_pierna`, `ruedo`
+  Tipo de prenda     Género   Mano de obra  Campos requeridos en `JSONB` (cm)
+                              base          
+  ------------------ -------- ------------- --------------------------------------
+  **Pantalón**       Hombre   \$10.00       `cintura`, `cadera`, `tiro`,
+                                            `largo_pierna`, `ruedo`
 
-  **Camisa (hombre)** \$7.00       `cuello`, `pecho`, `cintura`,
-                                   `hombros`, `largo_manga`,
-                                   `largo_total`, `sisa`
+  **Camisa**         Hombre   \$7.00        `cuello`, `pecho`, `cintura`,
+                                            `hombros`, `largo_manga`,
+                                            `largo_total`, `sisa`
   -----------------------------------------------------------------------
 
 ---
@@ -37,8 +37,9 @@ convencionales en centímetros y sin actividades especiales:
 -   [x] Crear entidades `Cliente` y `Destinatario` heredando de
     `BaseEntity` (separación entre quien contrata y quien usa la
     prenda, sin exigir cuenta a destinatarios).
--   [x] Crear entidades `TipoPrenda` y `EsquemaMedida` (versión del
-    esquema, precio base decimal y campos requeridos en `JSONB`).
+-   [x] Crear entidades `TipoPrenda` y `EsquemaMedida` (clasificación por
+    género `GeneroPrenda`, versión del esquema, precio base decimal y
+    campos requeridos en `JSONB`).
 -   [x] Crear entidad/registro histórico `MedidaDestinatario` (o
     instantánea de medidas por destinatario/prenda, con unidad en cm,
     quién, cuándo y dónde se tomaron las medidas).

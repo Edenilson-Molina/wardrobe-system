@@ -87,10 +87,10 @@ terminadas.
 **Decisión:** El catálogo inicial del MVP incluirá únicamente prendas de
 hombre con medidas convencionales y **sin actividades especiales**:
 
-| Tipo de prenda | Mano de obra base | Medidas convencionales (cm) | Actividades especiales |
-| --- | --- | --- | --- |
-| **Pantalón (hombre)** | \$10.00 | `cintura`, `cadera`, `tiro`, `largo_pierna`, `ruedo` | Ninguna |
-| **Camisa (hombre)** | \$7.00 | `cuello`, `pecho`, `cintura`, `hombros`, `largo_manga`, `largo_total`, `sisa` | Ninguna |
+| Tipo de prenda | Género | Mano de obra base | Medidas convencionales (cm) | Actividades especiales |
+| --- | --- | --- | --- | --- |
+| **Pantalón** | Hombre | \$10.00 | `cintura`, `cadera`, `tiro`, `largo_pierna`, `ruedo` | Ninguna |
+| **Camisa** | Hombre | \$7.00 | `cuello`, `pecho`, `cintura`, `hombros`, `largo_manga`, `largo_total`, `sisa` | Ninguna |
 
 ## 9.4 Supuestos a no convertir en hechos
 

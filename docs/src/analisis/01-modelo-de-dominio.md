@@ -60,7 +60,7 @@ una cuenta de acceso.
 -   `Id`
 -   `Codigo`
 -   `Nombre`
--   `Categoria`
+-   `Genero` (`Hombre`, `Mujer`, `Unisex`)
 -   `PrecioBase`
 -   `EsquemaMedidas` (JSONB)
 -   `Activo`

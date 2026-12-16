@@ -25,7 +25,7 @@ persona, pero no necesariamente.
 
 | ID | Requerimiento | Prioridad |
 | --- | --- | --- |
-| RF-CAT-01 | Administrar tipos de prenda | MVP |
+| RF-CAT-01 | Administrar tipos de prenda y su clasificación por género | MVP |
 | RF-CAT-02 | Definir precio base por tipo de prenda | MVP |
 | RF-MED-01 | Definir campos de medidas requeridos por tipo de prenda | MVP |
 | RF-MED-02 | Registrar medidas por prenda de pedido | MVP |
