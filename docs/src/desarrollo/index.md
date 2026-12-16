@@ -65,7 +65,7 @@ implementa el monolito modular con separación tipo Clean Architecture
 | Fase 0 | Validación del proceso y cierre de reglas (`PEND-01`..`PEND-08`) | Completada | [06-decisiones-y-pendientes.md](../analisis/06-decisiones-y-pendientes.md) |
 | **Fase 1** | **Fundaciones técnicas, seguridad y base móvil** | **Completada** | [fase-01.md](./fase-01.md) |
 | **Fase 2** | **Clientes, destinatarios, catálogo de prendas y medidas (`JSONB`)** | **Completada** | [fase-02.md](./fase-02.md) |
-| **Fase 3** | **Cotizaciones y conversión a pedido con correlativo y *snapshots*** | **En curso** | — |
+| **Fase 3** | **Cotizaciones y conversión a pedido con correlativo y *snapshots*** | **Completada** | [fase-03.md](./fase-03.md) |
 | Fase 4 | Pagos, saldo, materiales y habilitación de producción | Pendiente | — |
 | Fase 5 | Producción operativa por prenda, flujo fijo y sesiones de trabajo | Pendiente | — |
 | Fase 6 | Planificación semanal, capacidad y ajustes manuales | Pendiente | — |
