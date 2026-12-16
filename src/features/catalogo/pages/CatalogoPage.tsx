@@ -133,7 +133,9 @@ const CatalogoPage = () => {
                       {tipo.nombre}
                     </h2>
                     <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE]">
-                      Código: {tipo.codigo}
+                      <span className="text-[#7C5730] dark:text-[#EEBD8E]">{tipo.genero}</span>
+                      {" · "}
+                      {tipo.codigo}
                     </span>
                   </div>
                 </div>

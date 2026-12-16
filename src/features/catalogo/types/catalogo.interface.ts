@@ -6,10 +6,13 @@ export interface EsquemaMedidaResponse {
   activo: boolean;
 }
 
+export type GeneroPrenda = "Hombre" | "Mujer" | "Unisex";
+
 export interface TipoPrendaResponse {
   id: string;
   nombre: string;
   codigo: string;
+  genero: GeneroPrenda;
   precioBase: number;
   activo: boolean;
   esquemaActivo: EsquemaMedidaResponse | null;

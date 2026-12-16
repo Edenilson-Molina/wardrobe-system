@@ -343,7 +343,7 @@ const ClienteDetallePage = () => {
                           <SelectContent>
                             {tiposPrenda.map((t) => (
                               <SelectItem key={t.id} value={t.id}>
-                                {t.nombre}
+                                {t.nombre} · {t.genero}
                               </SelectItem>
                             ))}
                           </SelectContent>

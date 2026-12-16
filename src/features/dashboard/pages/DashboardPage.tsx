@@ -274,7 +274,10 @@ const DashboardPage = () => {
                 >
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="truncate text-sm font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
-                      {tipo.nombre}
+                      {tipo.nombre}{" "}
+                      <span className="text-xs font-normal text-[#7C5730] dark:text-[#EEBD8E]">
+                        · {tipo.genero}
+                      </span>
                     </span>
                     <span className="text-xs tabular-nums text-[#4B463E] dark:text-[#B4C0CE]">
                       {tipo.esquemaActivo?.camposRequeridos.length ?? 0} medidas
