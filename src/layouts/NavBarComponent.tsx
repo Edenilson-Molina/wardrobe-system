@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Loader2, LogOut } from "lucide-react";
+import { Loader2, LogOut, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
+import { CommandPalette } from "@/components/shared/CommandPalette";
 import { WardrobeLogo } from "@/components/shared/WardrobeLogo";
 import { ModeToggle } from "@/components/specific/ModeToggle";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -14,6 +15,7 @@ export const AppNavbar = () => {
   const roles = useSessionStore((state) => state.roles);
   const logout = useSessionStore((state) => state.logout);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
 
   const displayName = user
     ? `${user.name} ${user.lastName}`.trim() || user.userName
@@ -59,6 +61,14 @@ export const AppNavbar = () => {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            aria-label="Búsqueda rápida"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#EAF1FF] transition-all hover:bg-[#1E3148] hover:text-white active:scale-95 dark:hover:bg-[#162436]"
+          >
+            <Search className="h-5 w-5" />
+          </button>
           <ModeToggle />
           <span
             aria-label={displayName}
@@ -95,6 +105,17 @@ export const AppNavbar = () => {
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#CDC6BA]/70 bg-[#FBF3E6] px-3 text-xs text-[#4B463E] transition-colors hover:bg-[#EFE7DB] dark:border-[#2B3B4E] dark:bg-[#162436] dark:text-[#B4C0CE] dark:hover:bg-[#1E2F45]"
+          >
+            <Search className="h-3.5 w-3.5 text-[#7C5730] dark:text-[#EEBD8E]" />
+            <span>Buscar…</span>
+            <kbd className="rounded border border-[#CDC6BA]/80 bg-white px-1.5 py-0.5 font-mono text-[10px] text-[#4B463E] dark:border-[#2B3B4E] dark:bg-[#111C2B] dark:text-[#B4C0CE]">
+              Ctrl K
+            </kbd>
+          </button>
           <ModeToggle />
 
           <div className="flex items-center gap-2.5 rounded-full border border-[#CDC6BA]/60 bg-[#FBF3E6] py-1 pl-1 pr-3 dark:border-[#2B3B4E]/60 dark:bg-[#162436]">
@@ -112,6 +133,7 @@ export const AppNavbar = () => {
           </div>
         </div>
       </nav>
+      <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
     </header>
   );
 };
