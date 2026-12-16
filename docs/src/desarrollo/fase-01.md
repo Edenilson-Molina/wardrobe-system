@@ -81,15 +81,16 @@ en PostgreSQL, autenticación y autorización por permisos granulares
     (`DomainException`), explicando qué condición impide la operación.
 -   [x] Configurar política CORS para la aplicación web local.
 
-### 2.4 Aplicación web PWA *mobile-first* (`frontend/`, `RNF-01`, `DEC-02`, `DEC-03`)
+### 2.4 Aplicación web PWA *mobile-first* (`wardrobe-react/`, `RNF-01`, `DEC-02`, `DEC-03`)
 
--   [ ] Inicializar proyecto React + TypeScript con Vite en `frontend/`.
--   [ ] Configurar capacidades PWA básicas (manifiesto instalable en
+-   [x] Inicializar proyecto React + TypeScript con Vite en
+    `wardrobe-react/` (y `docker-compose.dev.yml` para HMR).
+-   [x] Configurar capacidades PWA básicas (manifiesto instalable en
     Android, iconos y diseño adaptable *mobile-first*).
--   [ ] Organizar módulos por funcionalidad (`src/features/`,
+-   [x] Organizar módulos por funcionalidad (`src/features/`,
     `src/components/`, `src/services/`, `src/router/`, `src/guards/`).
--   [ ] Implementar vista de inicio de sesión móvil y protección de rutas
-    según usuario autenticado y permisos.
+-   [x] Implementar vista de inicio de sesión (**Atelier Elmer**) y
+    protección de rutas según usuario autenticado y permisos.
 
 ---
 

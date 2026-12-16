@@ -6,8 +6,8 @@ export default withMermaid(
   defineConfig({
     srcDir: 'src',
     lang: 'es-ES',
-    title: 'Wardrobe',
-    description: 'Documentación de análisis, requerimientos y seguimiento de construcción de Wardrobe',
+    title: 'Atelier Elmer',
+    description: 'Documentación de análisis, requerimientos y seguimiento de construcción de Atelier Elmer',
     cleanUrls: true,
     lastUpdated: false,
 
@@ -18,7 +18,7 @@ export default withMermaid(
     vite,
 
     themeConfig: {
-      logo: '/logo.svg',
+      logo: { light: '/logo.svg', dark: '/logo-dark.svg' },
       nav,
       sidebar,
       search: {

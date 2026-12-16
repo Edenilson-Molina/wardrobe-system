@@ -1,0 +1,19 @@
+{
+  "name": "Atelier Elmer — Taller de Confección",
+  "short_name": "Atelier Elmer",
+  "description": "Sistema de gestión para taller de confección a la medida.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5EDE1",
+  "theme_color": "#142334",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

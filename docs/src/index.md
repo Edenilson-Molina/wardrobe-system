@@ -2,18 +2,19 @@
 layout: home
 
 hero:
-  name: Wardrobe
+  name: Atelier Elmer
   text: Documentación del sistema
   tagline: Análisis, requerimientos y seguimiento de construcción de la aplicación de gestión para el taller de confección.
   image:
-    src: /logo.svg
-    alt: Logo de Wardrobe
+    light: /logo.svg
+    dark: /logo-dark.svg
+    alt: Logo de Atelier Elmer
   actions:
     - theme: brand
-      text: Empezar por el análisis
+      text: Empezar
       link: /analisis/01-modelo-de-dominio
     - theme: alt
-      text: Ver avance de desarrollo
+      text: Ver desarrollo
       link: /desarrollo/
 
 features:
@@ -34,9 +35,9 @@ features:
     linkText: Ver avance
 ---
 
-## Qué es Wardrobe
+## Qué es Atelier Elmer
 
-Wardrobe es una aplicación para administrar las operaciones de un taller de confección: clientes, cotizaciones, pedidos, medidas, pagos, producción y entrega. Está pensada para usarse desde el teléfono del sastre.
+**Atelier Elmer** (proyecto técnico *Wardrobe*) es una aplicación para administrar las operaciones de un taller de confección: clientes, cotizaciones, pedidos, medidas, pagos, producción y entrega. Está pensada para usarse desde el teléfono del sastre.
 
 ## Cómo leer esta documentación
 

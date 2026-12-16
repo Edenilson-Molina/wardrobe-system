@@ -38,6 +38,7 @@ export const sidebar: DefaultTheme.SidebarItem[] = [
     items: [
       { text: 'Mapa de fases', link: '/desarrollo/', icon: icon('git-branch') },
       { text: 'Fase 1 · Fundaciones', link: '/desarrollo/fase-01', icon: icon('rocket') },
+      { text: 'Fase 2 · Clientes y catálogo', link: '/desarrollo/fase-02', icon: icon('ruler') },
       { text: 'Respaldo de PostgreSQL', link: '/desarrollo/docs/respaldo-postgresql', icon: icon('hard-drive') },
     ],
   },

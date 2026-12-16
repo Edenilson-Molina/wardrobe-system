@@ -1,9 +1,14 @@
-# 👔 Wardrobe System - Workspace Principal
+# 👔 Atelier Elmer (Wardrobe System) - Workspace Principal
 
 Sistema informático orientado a dispositivos móviles para administrar las
-operaciones de un taller de confección: clientes, destinatarios,
-cotizaciones, pedidos, prendas, medidas, pagos, materiales, producción,
-planificación semanal y entrega.
+operaciones de **Atelier Elmer** (taller de confección): clientes,
+destinatarios, cotizaciones, pedidos, prendas, medidas, pagos,
+materiales, producción, planificación semanal y entrega.
+
+> **Identidad de marca:** el nombre comercial oficial en la interfaz,
+> logotipo (`public/logo.svg` y `docs/src/public/logo.svg`) y
+> documentación es **Atelier Elmer**, conservando `wardrobe-*` como
+> identificador técnico de los repositorios.
 
 ## Alcance del proyecto (MVP)
 

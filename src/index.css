@@ -3,6 +3,13 @@
 @tailwind components;
 @tailwind utilities;
 
+.atelier-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(20, 35, 52, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 35, 52, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
 @layer base {
   :root {
     --background: 37, 48%, 88%;

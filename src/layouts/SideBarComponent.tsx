@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button"
 
 import { LogOut } from "lucide-react";
 
+import { WardrobeLogo } from "@/components/shared/WardrobeLogo";
 import { logoutService } from "@/features/auth/services/auth.services";
 import { useSessionStore } from "@/store/session.store";
 import { useNavigate } from "react-router-dom";
@@ -86,8 +87,8 @@ export function AppSidebar() {
     <Sidebar variant="inset">
       <SidebarHeader>
         <div className="flex flex-col items-center gap-2 justify-center pt-4">
-          <img src="/logo.svg" alt="Wardrobe" className="h-16 w-16 rounded-2xl shadow-md" />
-          <span className="font-extrabold tracking-wide text-[#EFE4D2] uppercase">Wardrobe</span>
+          <WardrobeLogo size={68} tone="light" />
+          <span className="font-extrabold tracking-wide text-[#EFE4D2] uppercase text-center">Atelier Elmer</span>
         </div>
       </SidebarHeader>
       <SidebarContent>
