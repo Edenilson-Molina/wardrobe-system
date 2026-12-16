@@ -6,6 +6,7 @@ import { GarmentIcon } from "@/components/shared/GarmentIcon";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { getPedidoByIdService } from "../services/pedidos.services";
 import { PedidoDetalleResponse } from "../types/pedidos.interface";
 
@@ -51,6 +52,10 @@ const PedidoDetallePage = () => {
   }
 
   const saldoPendiente = Math.max(0, pedido.totalAcordado - pedido.anticipoAcordado);
+  const porcentajeAnticipo =
+    pedido.totalAcordado > 0
+      ? Math.min(100, Math.round((pedido.anticipoAcordado / pedido.totalAcordado) * 100))
+      : 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -118,6 +123,16 @@ const PedidoDetallePage = () => {
             </CardTitle>
           </CardHeader>
         </Card>
+      </div>
+
+      <div className="space-y-2 rounded-2xl border border-[#CDC6BA]/60 bg-white p-4 dark:border-[#2B3B4E]/60 dark:bg-[#111C2B]">
+        <div className="flex items-center justify-between text-xs font-medium text-[#4B463E] dark:text-[#B4C0CE]">
+          <span>Progreso de pago acordado</span>
+          <span className="tabular-nums font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
+            {porcentajeAnticipo}% cubierto
+          </span>
+        </div>
+        <Progress value={porcentajeAnticipo} />
       </div>
 
       <section className="space-y-4">

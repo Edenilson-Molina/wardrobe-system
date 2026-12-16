@@ -3,10 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   ChevronRight,
   FileText,
+  LayoutGrid,
   Loader2,
   Plus,
   Scissors,
   Search,
+  Table2,
   Trash2,
   UserPlus,
   X,
@@ -36,6 +38,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { getTiposPrendaService } from "@/features/catalogo/services/catalogo.services";
 import { TipoPrendaResponse } from "@/features/catalogo/types/catalogo.interface";
 import {
@@ -97,6 +108,7 @@ const CotizacionesPage = () => {
   const [cotizaciones, setCotizaciones] = useState<CotizacionResumenResponse[]>([]);
   const [query, setQuery] = useState("");
   const [estadoFiltro, setEstadoFiltro] = useState<EstadoCotizacion | "">("");
+  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -695,13 +707,13 @@ const CotizacionesPage = () => {
 
       {!showForm && (
         <>
-          {/* Filtros y búsqueda */}
+          {/* Buscador, filtro de estado y selector de vista */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void cargarCotizaciones(query, estadoFiltro);
             }}
-            className="flex flex-col gap-3 sm:flex-row sm:items-center"
+            className="flex flex-col gap-3 md:flex-row md:items-center"
           >
             <div className="relative flex flex-1 items-center">
               <Search
@@ -716,6 +728,7 @@ const CotizacionesPage = () => {
                 className="h-11 rounded-[10px] pl-11"
               />
             </div>
+
             <Select
               value={estadoFiltro || "ALL"}
               onValueChange={(value) => {
@@ -724,7 +737,7 @@ const CotizacionesPage = () => {
                 void cargarCotizaciones(query, val);
               }}
             >
-              <SelectTrigger aria-label="Filtrar por estado" className="sm:w-52">
+              <SelectTrigger aria-label="Filtrar por estado" className="md:w-52">
                 <SelectValue placeholder="Todos los estados" />
               </SelectTrigger>
               <SelectContent>
@@ -736,15 +749,56 @@ const CotizacionesPage = () => {
                 <SelectItem value="Vencida">Vencida</SelectItem>
               </SelectContent>
             </Select>
+
             <Button type="submit" className="h-11 px-6">
               Buscar
             </Button>
+
+            <div className="hidden items-center gap-1 rounded-[10px] border border-[#CDC6BA]/70 bg-white p-1 dark:border-[#2B3B4E] dark:bg-[#111C2B] md:inline-flex">
+              <Button
+                type="button"
+                variant={viewMode === "cards" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setViewMode("cards")}
+                aria-label="Vista en tarjetas"
+              >
+                <LayoutGrid className="h-4 w-4" />
+                Tarjetas
+              </Button>
+              <Button
+                type="button"
+                variant={viewMode === "table" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setViewMode("table")}
+                aria-label="Vista en tabla"
+              >
+                <Table2 className="h-4 w-4" />
+                Tabla
+              </Button>
+            </div>
           </form>
 
           {isLoading ? (
-            <div role="status" aria-live="polite" className="flex items-center gap-2 text-sm text-[#4B463E] dark:text-[#B4C0CE]">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Cargando cotizaciones...</span>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="space-y-4 rounded-2xl border border-[#CDC6BA]/60 bg-white p-5 dark:border-[#2B3B4E]/60 dark:bg-[#111C2B]"
+                >
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-3 w-24" />
+                      <Skeleton className="h-4 w-40" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-px w-full" />
+                  <div className="flex justify-between">
+                    <Skeleton className="h-5 w-24 rounded-full" />
+                    <Skeleton className="h-5 w-16" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : cotizaciones.length === 0 ? (
             <EmptyState
@@ -758,6 +812,49 @@ const CotizacionesPage = () => {
                 </Button>
               }
             />
+          ) : viewMode === "table" ? (
+            <div className="hidden overflow-hidden rounded-2xl border border-[#CDC6BA]/60 bg-white shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] md:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Correlativo</TableHead>
+                    <TableHead>Cliente</TableHead>
+                    <TableHead>Estado</TableHead>
+                    <TableHead className="text-right">Prendas</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead className="w-24" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {cotizaciones.map((cot) => (
+                    <TableRow key={cot.id}>
+                      <TableCell className="font-semibold tabular-nums text-[#7C5730] dark:text-[#EEBD8E]">
+                        <Link to={`/cotizaciones/${cot.id}`} className="hover:underline">
+                          {cot.correlativo}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="font-medium">{cot.clienteNombre}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={ESTADO_BADGE_MAP[cot.estado]}>
+                          {cot.estado}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {cot.cantidadLineas}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums">
+                        ${cot.totalCotizado.toFixed(2)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button asChild variant="ghost" size="sm">
+                          <Link to={`/cotizaciones/${cot.id}`}>Abrir</Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           ) : (
             <section className="animate-atelier-stagger grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {cotizaciones.map((cot) => (
