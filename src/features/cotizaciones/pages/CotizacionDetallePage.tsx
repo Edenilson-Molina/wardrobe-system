@@ -1,5 +1,8 @@
 import { FormEvent, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -23,6 +26,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -63,6 +74,25 @@ const calcularFechaMinimaInput = () => {
   return cursor.toISOString().slice(0, 10);
 };
 
+const convertirSchema = z.object({
+  fechaPrometida: z.string().min(1, "Selecciona la fecha prometida."),
+  anticipo: z
+    .string()
+    .trim()
+    .min(1, "Ingresa el anticipo.")
+    .refine(
+      (v) => !Number.isNaN(Number(v)) && Number(v) >= 0,
+      "El anticipo no puede ser negativo."
+    ),
+  obsPedido: z
+    .string()
+    .max(600, "Máximo 600 caracteres.")
+    .optional()
+    .or(z.literal("")),
+});
+
+type ConvertirFormValues = z.infer<typeof convertirSchema>;
+
 const CotizacionDetallePage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -74,9 +104,15 @@ const CotizacionDetallePage = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
-  const [fechaPrometida, setFechaPrometida] = useState(calcularFechaMinimaInput);
-  const [anticipo, setAnticipo] = useState("0");
-  const [obsPedido, setObsPedido] = useState("");
+  const convertirForm = useForm<ConvertirFormValues>({
+    resolver: zodResolver(convertirSchema),
+    mode: "onTouched",
+    defaultValues: {
+      fechaPrometida: calcularFechaMinimaInput(),
+      anticipo: "0",
+      obsPedido: "",
+    },
+  });
 
   const [medidaTarget, setMedidaTarget] = useState<CotizacionDetalleItemResponse | null>(null);
   const [lugarToma, setLugarToma] = useState("Taller");
@@ -94,7 +130,7 @@ const CotizacionDetallePage = () => {
         const { data } = await getCotizacionByIdService(id);
         setCotizacion(data);
         if (!data.clienteAutorizadoSinAnticipo && data.totalCotizado > 0) {
-          setAnticipo((data.totalCotizado * 0.5).toFixed(2));
+          convertirForm.setValue("anticipo", (data.totalCotizado * 0.5).toFixed(2));
         }
 
         const [clienteRes, tiposRes] = await Promise.all([
@@ -128,17 +164,16 @@ const CotizacionDetallePage = () => {
     }
   };
 
-  const onConvertirSubmit = async (event: FormEvent) => {
-    event.preventDefault();
+  const onConvertirSubmit = async (values: ConvertirFormValues) => {
     if (!cotizacion) return;
 
     try {
       setIsUpdating(true);
       setErrorMessage("");
       const { data } = await convertirCotizacionAPedidoService(cotizacion.id, {
-        fechaPrometida: new Date(`${fechaPrometida}T18:00:00Z`).toISOString(),
-        anticipoAcordado: Number(anticipo) || 0,
-        observaciones: obsPedido.trim() || null,
+        fechaPrometida: new Date(`${values.fechaPrometida}T18:00:00Z`).toISOString(),
+        anticipoAcordado: Number(values.anticipo) || 0,
+        observaciones: values.obsPedido?.trim() || null,
       });
       navigate(`/pedidos/${data.id}`);
     } catch (error: unknown) {
@@ -440,49 +475,73 @@ const CotizacionDetallePage = () => {
               </div>
             </div>
 
-            <form onSubmit={onConvertirSubmit} className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="ped-fecha">Fecha prometida (mín. 3 días hábiles)</Label>
-                <Input
-                  id="ped-fecha"
-                  type="date"
-                  min={calcularFechaMinimaInput()}
-                  value={fechaPrometida}
-                  onChange={(e) => setFechaPrometida(e.target.value)}
-                  required
-                  className="h-11 rounded-[10px]"
+            <Form {...convertirForm}>
+              <form
+                onSubmit={convertirForm.handleSubmit(onConvertirSubmit)}
+                noValidate
+                className="grid gap-4 sm:grid-cols-3"
+              >
+                <FormField
+                  control={convertirForm.control}
+                  name="fechaPrometida"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Fecha prometida (mín. 3 días hábiles)</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="date"
+                          min={calcularFechaMinimaInput()}
+                          className="h-11 rounded-[10px]"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-              </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="ped-anticipo">Anticipo acordado ($)</Label>
-                <Input
-                  id="ped-anticipo"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={anticipo}
-                  onChange={(e) => setAnticipo(e.target.value)}
-                  required
-                  className="h-11 rounded-[10px]"
+                <FormField
+                  control={convertirForm.control}
+                  name="anticipo"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Anticipo acordado ($)</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          className="h-11 rounded-[10px]"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-              </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="ped-obs">Observaciones del pedido</Label>
-                <Input
-                  id="ped-obs"
-                  value={obsPedido}
-                  onChange={(e) => setObsPedido(e.target.value)}
-                  placeholder="Opcional"
-                  className="h-11 rounded-[10px]"
+                <FormField
+                  control={convertirForm.control}
+                  name="obsPedido"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Observaciones del pedido</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="Opcional"
+                          className="h-11 rounded-[10px]"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-              </div>
 
-              <div className="flex justify-end sm:col-span-3">
-                <Button
-                  type="submit"
-                  className="h-11 px-6"
+                <div className="flex justify-end sm:col-span-3">
+                  <Button
+                    type="submit"
+                    className="h-11 px-6"
                   disabled={
                     isUpdating ||
                     cotizacion.detalles.some(
@@ -498,13 +557,14 @@ const CotizacionDetallePage = () => {
                   ) : (
                     <>
                       <ArrowRightCircle className="h-4 w-4" />
-                      Confirmar y crear pedido
-                    </>
-                  )}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
+                    Confirmar y crear pedido
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
+        </Form>
+      </CardContent>
         </Card>
       )}
 
@@ -565,6 +625,11 @@ const CotizacionDetallePage = () => {
                     }}
                     className="h-10 rounded-[10px]"
                   />
+                  {medidaFieldErrors[campo] && (
+                    <p className="text-xs font-medium text-[#BA1A1A] dark:text-[#FFB4AB]">
+                      Debe ser mayor a 0.
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

@@ -1,5 +1,8 @@
-import { FormEvent, KeyboardEvent, useState } from "react";
+import { KeyboardEvent, useState } from "react";
+import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import {
   AlertCircle,
   ArrowRight,
@@ -16,8 +19,27 @@ import {
 } from "lucide-react";
 
 import { WardrobeLogo } from "@/components/shared/WardrobeLogo";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { loginService } from "@/features/auth/services/auth.services";
 import { useSessionStore } from "@/store/session.store";
+
+const loginSchema = z.object({
+  userNameOrEmail: z
+    .string()
+    .trim()
+    .min(1, "Ingresa tu usuario o correo electrónico."),
+  password: z.string().min(1, "Ingresa tu contraseña para continuar."),
+});
+
+type LoginFormValues = z.infer<typeof loginSchema>;
 
 const ATELIER_SPECS = [
   { label: "Unidad de medida", value: "Centímetros (cm)" },
@@ -32,21 +54,21 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useSessionStore();
 
-  const [userNameOrEmail, setUserNameOrEmail] = useState(
-    import.meta.env.DEV ? "admin" : ""
-  );
-  const [password, setPassword] = useState(
-    import.meta.env.DEV ? "Admin123!" : ""
-  );
   const [rememberSession, setRememberSession] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [capsLockOn, setCapsLockOn] = useState(false);
   const [showForgotHelp, setShowForgotHelp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-
-  const [usernameError, setUsernameError] = useState("");
-  const [passwordError, setPasswordError] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+
+  const form = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    mode: "onTouched",
+    defaultValues: {
+      userNameOrEmail: import.meta.env.DEV ? "admin" : "",
+      password: import.meta.env.DEV ? "Admin123!" : "",
+    },
+  });
 
   const handleCapsLock = (event: KeyboardEvent<HTMLInputElement>) => {
     if (typeof event.getModifierState === "function") {
@@ -54,33 +76,14 @@ const LoginPage = () => {
     }
   };
 
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const onSubmit = async (values: LoginFormValues) => {
     setErrorMessage("");
-
-    let hasFieldError = false;
-    if (!userNameOrEmail.trim()) {
-      setUsernameError("Ingresa tu usuario o correo electrónico.");
-      hasFieldError = true;
-    } else {
-      setUsernameError("");
-    }
-
-    if (!password) {
-      setPasswordError("Ingresa tu contraseña para continuar.");
-      hasFieldError = true;
-    } else {
-      setPasswordError("");
-    }
-
-    if (hasFieldError) {
-      setErrorMessage("Revisa los campos marcados antes de continuar.");
-      return;
-    }
-
     setIsLoading(true);
     try {
-      const response = await loginService({ userNameOrEmail, password });
+      const response = await loginService({
+        userNameOrEmail: values.userNameOrEmail,
+        password: values.password,
+      });
       const { accessToken, user } = response.data;
 
       if (!accessToken || !user) {
@@ -227,110 +230,106 @@ const LoginPage = () => {
                 </div>
               )}
 
-              <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-                {/* Campo: Usuario o correo */}
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[14px] leading-5 tracking-[0.2px] font-semibold text-[#1E1B14]">
-                    Usuario o correo
-                  </span>
-                  <div className="relative flex items-center">
-                    <User
-                      aria-hidden="true"
-                      className="h-5 w-5 text-[#4B463E] absolute left-3 pointer-events-none"
-                    />
-                    <input
-                      id="username-input"
-                      name="username"
-                      type="text"
-                      autoComplete="username"
-                      required
-                      placeholder="ej. admin o admin@wardrobe.local"
-                      value={userNameOrEmail}
-                      onChange={(e) => {
-                        setUserNameOrEmail(e.target.value);
-                        if (usernameError) setUsernameError("");
-                        if (errorMessage) setErrorMessage("");
-                      }}
-                      aria-invalid={Boolean(usernameError)}
-                      className="w-full rounded-[10px] border border-[#CDC6BA] bg-white pl-10 pr-4 py-3 text-[14px] leading-[21px] text-[#1E1B14] placeholder:text-[#74777D] transition-colors focus:border-[#B4885D] focus:outline-none focus:ring-2 focus:ring-[#B4885D]/25"
-                    />
-                  </div>
-                  {usernameError && (
-                    <span
-                      role="alert"
-                      className="text-[13px] leading-[19px] text-[#BA1A1A] flex items-center gap-1"
-                    >
-                      <AlertCircle aria-hidden="true" className="h-4 w-4" />
-                      <span>{usernameError}</span>
-                    </span>
-                  )}
-                </label>
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  noValidate
+                  className="flex flex-col gap-5"
+                >
+                  <FormField
+                    control={form.control}
+                    name="userNameOrEmail"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[14px] font-semibold text-[#1E1B14]">
+                          Usuario o correo
+                        </FormLabel>
+                        <div className="relative flex items-center">
+                          <User
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-3 h-5 w-5 text-[#4B463E]"
+                          />
+                          <FormControl>
+                            <Input
+                              {...field}
+                              type="text"
+                              autoComplete="username"
+                              placeholder="ej. admin o admin@wardrobe.local"
+                              onChange={(e) => {
+                                field.onChange(e);
+                                if (errorMessage) setErrorMessage("");
+                              }}
+                              className="h-auto rounded-[10px] border-[#CDC6BA] bg-white py-3 pl-10 pr-4 text-[14px] leading-[21px] text-[#1E1B14]"
+                            />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                {/* Campo: Contraseña */}
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[14px] leading-5 tracking-[0.2px] font-semibold text-[#1E1B14]">
-                    Contraseña
-                  </span>
-                  <div className="relative flex items-center">
-                    <Lock
-                      aria-hidden="true"
-                      className="h-5 w-5 text-[#4B463E] absolute left-3 pointer-events-none"
-                    />
-                    <input
-                      id="password-input"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete="current-password"
-                      required
-                      placeholder="Ingresa tu contraseña"
-                      value={password}
-                      onChange={(e) => {
-                        setPassword(e.target.value);
-                        if (passwordError) setPasswordError("");
-                        if (errorMessage) setErrorMessage("");
-                      }}
-                      onKeyDown={handleCapsLock}
-                      onKeyUp={handleCapsLock}
-                      onBlur={() => setCapsLockOn(false)}
-                      aria-invalid={Boolean(passwordError)}
-                      className="w-full rounded-[10px] border border-[#CDC6BA] bg-white pl-10 pr-11 py-3 text-[14px] leading-[21px] text-[#1E1B14] placeholder:text-[#74777D] transition-colors focus:border-[#B4885D] focus:outline-none focus:ring-2 focus:ring-[#B4885D]/25"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={
-                        showPassword
-                          ? "Ocultar contraseña"
-                          : "Mostrar contraseña"
-                      }
-                      aria-pressed={showPassword}
-                      className="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-[#4B463E] transition-colors hover:bg-[#EFE7DB] hover:text-[#1E1B14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142334]"
-                    >
-                      {showPassword ? (
-                        <EyeOff aria-hidden="true" className="h-5 w-5" />
-                      ) : (
-                        <Eye aria-hidden="true" className="h-5 w-5" />
-                      )}
-                    </button>
-                  </div>
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[14px] font-semibold text-[#1E1B14]">
+                          Contraseña
+                        </FormLabel>
+                        <div className="relative flex items-center">
+                          <Lock
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-3 h-5 w-5 text-[#4B463E]"
+                          />
+                          <FormControl>
+                            <Input
+                              {...field}
+                              type={showPassword ? "text" : "password"}
+                              autoComplete="current-password"
+                              placeholder="Ingresa tu contraseña"
+                              onChange={(e) => {
+                                field.onChange(e);
+                                if (errorMessage) setErrorMessage("");
+                              }}
+                              onKeyDown={handleCapsLock}
+                              onKeyUp={handleCapsLock}
+                              onBlur={() => {
+                                field.onBlur();
+                                setCapsLockOn(false);
+                              }}
+                              className="h-auto rounded-[10px] border-[#CDC6BA] bg-white py-3 pl-10 pr-11 text-[14px] leading-[21px] text-[#1E1B14]"
+                            />
+                          </FormControl>
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={
+                              showPassword
+                                ? "Ocultar contraseña"
+                                : "Mostrar contraseña"
+                            }
+                            aria-pressed={showPassword}
+                            className="absolute right-2 inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[#4B463E] transition-colors hover:bg-[#EFE7DB] hover:text-[#1E1B14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#142334]"
+                          >
+                            {showPassword ? (
+                              <EyeOff aria-hidden="true" className="h-5 w-5" />
+                            ) : (
+                              <Eye aria-hidden="true" className="h-5 w-5" />
+                            )}
+                          </button>
+                        </div>
 
-                  {capsLockOn && (
-                    <span className="text-[13px] leading-[19px] text-[#7C5730] flex items-center gap-1">
-                      <ArrowUpCircle aria-hidden="true" className="h-4 w-4" />
-                      <span>Bloq Mayús está activado.</span>
-                    </span>
-                  )}
+                        {capsLockOn && (
+                          <span className="flex items-center gap-1 text-[13px] leading-[19px] text-[#7C5730]">
+                            <ArrowUpCircle aria-hidden="true" className="h-4 w-4" />
+                            <span>Bloq Mayús está activado.</span>
+                          </span>
+                        )}
 
-                  {passwordError && (
-                    <span
-                      role="alert"
-                      className="text-[13px] leading-[19px] text-[#BA1A1A] flex items-center gap-1"
-                    >
-                      <AlertCircle aria-hidden="true" className="h-4 w-4" />
-                      <span>{passwordError}</span>
-                    </span>
-                  )}
-                </label>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                 {/* Opciones */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -380,6 +379,7 @@ const LoginPage = () => {
                   )}
                 </button>
               </form>
+              </Form>
             </div>
           </article>
         </div>

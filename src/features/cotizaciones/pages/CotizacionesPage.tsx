@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { ViewToggle } from "@/components/shared/ViewToggle";
 import { getApiErrorMessage } from "@/utils/apiError";
+import { RELACIONES_DESTINATARIO } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -903,13 +904,18 @@ const CotizacionesPage = () => {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="quick-dest-relacion">Relación (opcional)</Label>
-              <Input
-                id="quick-dest-relacion"
-                value={newDestRelacion}
-                onChange={(e) => setNewDestRelacion(e.target.value)}
-                placeholder="Ej. Hijo, Titular, Hermano"
-                className="h-11 rounded-[10px]"
-              />
+              <Select value={newDestRelacion} onValueChange={setNewDestRelacion}>
+                <SelectTrigger id="quick-dest-relacion" className="h-11 rounded-[10px]">
+                  <SelectValue placeholder="Selecciona una relación" />
+                </SelectTrigger>
+                <SelectContent>
+                  {RELACIONES_DESTINATARIO.map((rel) => (
+                    <SelectItem key={rel} value={rel}>
+                      {rel}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <DialogFooter>
               <Button
