@@ -26,6 +26,10 @@ export interface PedidoResumenResponse {
   totalAcordado: number;
   cantidadPrendas: number;
   fechaCreacion: string;
+  totalPagado?: number;
+  saldoPendiente?: number;
+  clienteAutorizadoSinAnticipo?: boolean;
+  puedeIniciarProduccion?: boolean;
 }
 
 export interface PedidoPrendaResponse {
@@ -70,4 +74,114 @@ export interface PedidoDetalleResponse {
   fechaCreacion: string;
   prendas: PedidoPrendaResponse[];
   notasSeguimiento?: PedidoObservacionResponse[];
+  totalPagado?: number;
+  saldoPendiente?: number;
+  clienteAutorizadoSinAnticipo?: boolean;
+  puedeIniciarProduccion?: boolean;
+}
+
+export type TipoPago = "Anticipo" | "Abono" | "Liquidacion";
+export type MetodoPago = "Efectivo" | "Transferencia" | "Tarjeta" | "Otro";
+export type EstadoPago = "Confirmado" | "Anulado";
+
+export interface PagoResponse {
+  id: string;
+  pedidoId: string;
+  monto: number;
+  tipo: TipoPago;
+  metodo: MetodoPago;
+  estado: EstadoPago;
+  fechaPago: string;
+  referencia?: string | null;
+  observaciones?: string | null;
+  registradoPorNombre?: string | null;
+  fechaAnulacion?: string | null;
+  anuladoPorNombre?: string | null;
+  motivoAnulacion?: string | null;
+  fechaCreacion: string;
+}
+
+export interface ResumenPagosPedidoResponse {
+  pedidoId: string;
+  totalAcordado: number;
+  anticipoAcordado: number;
+  totalPagado: number;
+  saldoPendiente: number;
+  clienteAutorizadoSinAnticipo: boolean;
+  puedeIniciarProduccion: boolean;
+  pagos: PagoResponse[];
+}
+
+export interface RegistrarPagoRequest {
+  monto: number;
+  tipo: TipoPago;
+  metodo: MetodoPago;
+  fechaPago?: string | null;
+  referencia?: string | null;
+  observaciones?: string | null;
+}
+
+export interface AnularPagoRequest {
+  motivo: string;
+}
+
+export interface CompraMaterialDetalleRequest {
+  nombreMaterial: string;
+  unidad: string;
+  cantidad: number;
+  costoUnitarioReal: number;
+}
+
+export interface RegistrarCompraMaterialRequest {
+  proveedor: string;
+  fechaCompra?: string | null;
+  numeroComprobante?: string | null;
+  observaciones?: string | null;
+  detalles: CompraMaterialDetalleRequest[];
+}
+
+export interface CompraMaterialDetalleResponse {
+  id: string;
+  nombreMaterial: string;
+  unidad: string;
+  cantidad: number;
+  costoUnitarioReal: number;
+  subtotalReal: number;
+  cantidadAsignada: number;
+  cantidadDisponible: number;
+}
+
+export interface CompraMaterialResponse {
+  id: string;
+  proveedor: string;
+  numeroComprobante?: string | null;
+  fechaCompra: string;
+  totalReal: number;
+  observaciones?: string | null;
+  fechaCreacion: string;
+  detalles: CompraMaterialDetalleResponse[];
+}
+
+export interface AsignarMaterialPrendaRequest {
+  compraMaterialDetalleId: string;
+  pedidoPrendaId: string;
+  cantidadAsignada: number;
+  cargoCliente: number;
+  notas?: string | null;
+}
+
+export interface AsignacionMaterialResponse {
+  id: string;
+  compraMaterialDetalleId: string;
+  nombreMaterial: string;
+  unidad: string;
+  proveedor: string;
+  pedidoPrendaId: string;
+  nombrePrendaSnapshot: string;
+  nombreDestinatarioSnapshot: string;
+  cantidadAsignada: number;
+  costoRealAsignado: number;
+  cargoCliente: number;
+  notas?: string | null;
+  fechaCreacion: string;
 }
