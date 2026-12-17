@@ -35,6 +35,7 @@ migración.
 -   `ajustes_precio_cotizacion`
 -   `pedidos`
 -   `prendas_pedido`
+-   `pedido_observaciones`
 -   `ajustes_precio_prenda`
 
 ### Materiales

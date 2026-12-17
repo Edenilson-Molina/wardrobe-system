@@ -52,6 +52,7 @@ otra unidad.
 | RF-PED-03 | Mantener precio acordado como instantánea histórica | MVP |
 | RF-PED-04 | Registrar fecha prometida y fecha estimada | MVP |
 | RF-PED-05 | Consultar estado comercial y avance de cada prenda | MVP |
+| RF-PED-06 | Registrar bitácora de observaciones y notas de seguimiento posteriores a la confirmación | MVP |
 
 ## 2.5 Precios y materiales
 
