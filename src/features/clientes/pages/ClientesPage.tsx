@@ -1,5 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ChevronRight,
   Loader2,
@@ -24,8 +26,19 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  ClienteFormValues,
+  clienteSchema,
+} from "../schemas/cliente.schema";
 import {
   createClienteService,
   searchClientesService,
@@ -48,11 +61,18 @@ const ClientesPage = () => {
   const [errorMessage, setErrorMessage] = useState("");
 
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [nombre, setNombre] = useState("");
-  const [telefono, setTelefono] = useState("");
-  const [email, setEmail] = useState("");
-  const [notas, setNotas] = useState("");
   const [isCreating, setIsCreating] = useState(false);
+
+  const createForm = useForm<ClienteFormValues>({
+    resolver: zodResolver(clienteSchema),
+    mode: "onTouched",
+    defaultValues: {
+      nombre: "",
+      telefono: "",
+      email: "",
+      notas: "",
+    },
+  });
 
   const buscarClientes = async (searchText?: string) => {
     try {
@@ -77,21 +97,15 @@ const ClientesPage = () => {
     void buscarClientes(query.trim() || undefined);
   };
 
-  const onCreateSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!nombre.trim()) {
-      setErrorMessage("El nombre del cliente es obligatorio.");
-      return;
-    }
-
+  const onCreateSubmit = async (values: ClienteFormValues) => {
     try {
       setIsCreating(true);
       setErrorMessage("");
       const { data } = await createClienteService({
-        nombre: nombre.trim(),
-        telefono: telefono.trim() || null,
-        email: email.trim() || null,
-        notas: notas.trim() || null,
+        nombre: values.nombre.trim(),
+        telefono: values.telefono?.trim() || null,
+        email: values.email?.trim() || null,
+        notas: values.notas?.trim() || null,
       });
       navigate(`/clientes/${data.id}`);
     } catch (error) {
@@ -158,70 +172,103 @@ const ClientesPage = () => {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={onCreateSubmit} className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="cliente-nombre">Nombre completo *</Label>
-                <Input
-                  id="cliente-nombre"
-                  value={nombre}
-                  onChange={(e) => setNombre(e.target.value)}
-                  placeholder="Ej. Carlos Mendoza"
-                  className="h-11 rounded-[10px] border-[#CDC6BA] bg-white dark:border-[#2B3B4E] dark:bg-[#162436]"
-                  required
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="cliente-telefono">Teléfono / WhatsApp</Label>
-                <Input
-                  id="cliente-telefono"
-                  value={telefono}
-                  onChange={(e) => setTelefono(e.target.value)}
-                  placeholder="Ej. 7788-9900"
-                  className="h-11 rounded-[10px] border-[#CDC6BA] bg-white dark:border-[#2B3B4E] dark:bg-[#162436]"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="cliente-email">Correo electrónico</Label>
-                <Input
-                  id="cliente-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="correo@ejemplo.com"
-                  className="h-11 rounded-[10px] border-[#CDC6BA] bg-white dark:border-[#2B3B4E] dark:bg-[#162436]"
-                />
-              </div>
-
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="cliente-notas">Notas</Label>
-                <Input
-                  id="cliente-notas"
-                  value={notas}
-                  onChange={(e) => setNotas(e.target.value)}
-                  placeholder="Preferencias de contacto u observaciones"
-                  className="h-11 rounded-[10px] border-[#CDC6BA] bg-white dark:border-[#2B3B4E] dark:bg-[#162436]"
-                />
-              </div>
-
-              <div className="flex justify-end sm:col-span-2">
-                <Button
-                  type="submit"
-                  className="h-11 rounded-[10px] bg-[#142334] px-6 text-white hover:bg-[#1E3148] dark:bg-[#264363] dark:hover:bg-[#273A54]"
-                  disabled={isCreating}
-                >
-                  {isCreating ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Guardando...
-                    </>
-                  ) : (
-                    "Guardar cliente"
+            <Form {...createForm}>
+              <form
+                onSubmit={createForm.handleSubmit(onCreateSubmit)}
+                noValidate
+                className="grid gap-4 sm:grid-cols-2"
+              >
+                <FormField
+                  control={createForm.control}
+                  name="nombre"
+                  render={({ field }) => (
+                    <FormItem className="sm:col-span-2">
+                      <FormLabel>Nombre completo *</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="Ej. Carlos Mendoza"
+                          className="h-11 rounded-[10px] border-[#CDC6BA] bg-white dark:border-[#2B3B4E] dark:bg-[#162436]"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
                   )}
-                </Button>
-              </div>
-            </form>
+                />
+
+                <FormField
+                  control={createForm.control}
+                  name="telefono"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Teléfono / WhatsApp</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="Ej. 7788-9900"
+                          className="h-11 rounded-[10px] border-[#CDC6BA] bg-white dark:border-[#2B3B4E] dark:bg-[#162436]"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={createForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Correo electrónico</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="email"
+                          placeholder="correo@ejemplo.com"
+                          className="h-11 rounded-[10px] border-[#CDC6BA] bg-white dark:border-[#2B3B4E] dark:bg-[#162436]"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={createForm.control}
+                  name="notas"
+                  render={({ field }) => (
+                    <FormItem className="sm:col-span-2">
+                      <FormLabel>Notas</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          placeholder="Preferencias de contacto u observaciones"
+                          className="h-11 rounded-[10px] border-[#CDC6BA] bg-white dark:border-[#2B3B4E] dark:bg-[#162436]"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex justify-end sm:col-span-2">
+                  <Button
+                    type="submit"
+                    className="h-11 rounded-[10px] bg-[#142334] px-6 text-white hover:bg-[#1E3148] dark:bg-[#264363] dark:hover:bg-[#273A54]"
+                    disabled={isCreating}
+                  >
+                    {isCreating ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Guardando...
+                      </>
+                    ) : (
+                      "Guardar cliente"
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </Form>
           </CardContent>
         </Card>
       )}

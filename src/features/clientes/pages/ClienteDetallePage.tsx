@@ -1,15 +1,20 @@
 import { FormEvent, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import {
   ArrowLeft,
   Loader2,
   MapPin,
+  Pencil,
   Plus,
   Ruler,
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
 
+import { GarmentIcon } from "@/components/shared/GarmentIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +24,22 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -28,17 +49,32 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { PERMISSIONS } from "@/constants/permissions";
 import { getTiposPrendaService } from "@/features/catalogo/services/catalogo.services";
 import { TipoPrendaResponse } from "@/features/catalogo/types/catalogo.interface";
+import { formatMedidaLabel, RELACIONES_DESTINATARIO } from "@/lib/utils";
 import { useSessionStore } from "@/store/session.store";
+import { getApiErrorMessage } from "@/utils/apiError";
+import {
+  ClienteFormValues,
+  clienteSchema,
+} from "../schemas/cliente.schema";
 import {
   addDestinatarioService,
   autorizarSinAnticipoService,
   getClienteByIdService,
   registrarMedidaService,
+  updateClienteService,
 } from "../services/clientes.services";
 import { ClienteDetalle } from "../types/clientes.interface";
+
+const destinatarioSchema = z.object({
+  nombre: z.string().trim().min(1, "El nombre del destinatario es obligatorio."),
+  relacion: z.string().optional(),
+});
+
+type DestinatarioFormValues = z.infer<typeof destinatarioSchema>;
 
 const ClienteDetallePage = () => {
   const { id } = useParams<{ id: string }>();
@@ -49,16 +85,32 @@ const ClienteDetallePage = () => {
   const [tiposPrenda, setTiposPrenda] = useState<TipoPrendaResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [showAnticipoDialog, setShowAnticipoDialog] = useState(false);
+  const [isUpdatingAnticipo, setIsUpdatingAnticipo] = useState(false);
+
+  // Editar información del cliente
+  const [showEditClienteDialog, setShowEditClienteDialog] = useState(false);
+  const [isUpdatingCliente, setIsUpdatingCliente] = useState(false);
+  const [editClienteError, setEditClienteError] = useState("");
+  const editClienteForm = useForm<ClienteFormValues>({
+    resolver: zodResolver(clienteSchema),
+    mode: "onTouched",
+    defaultValues: { nombre: "", telefono: "", email: "", notas: "" },
+  });
 
   // Nuevo destinatario
-  const [destNombre, setDestNombre] = useState("");
-  const [destRelacion, setDestRelacion] = useState("");
   const [isAddingDest, setIsAddingDest] = useState(false);
+  const destForm = useForm<DestinatarioFormValues>({
+    resolver: zodResolver(destinatarioSchema),
+    mode: "onTouched",
+    defaultValues: { nombre: "", relacion: "" },
+  });
 
   // Captura de medidas para un destinatario
   const [activeDestId, setActiveDestId] = useState<string | null>(null);
   const [selectedTipoId, setSelectedTipoId] = useState("");
   const [valoresMedidas, setValoresMedidas] = useState<Record<string, string>>({});
+  const [medidasErrors, setMedidasErrors] = useState<Record<string, string>>({});
   const [lugarToma, setLugarToma] = useState("Taller");
   const [notasMedida, setNotasMedida] = useState("");
   const [isSavingMedida, setIsSavingMedida] = useState(false);
@@ -91,38 +143,75 @@ const ClienteDetallePage = () => {
 
   const tipoSeleccionado = tiposPrenda.find((t) => t.id === selectedTipoId);
 
+  const openEditClienteDialog = () => {
+    if (!cliente) return;
+    setEditClienteError("");
+    editClienteForm.reset({
+      nombre: cliente.nombre,
+      telefono: cliente.telefono ?? "",
+      email: cliente.email ?? "",
+      notas: cliente.notas ?? "",
+    });
+    setShowEditClienteDialog(true);
+  };
+
+  const onUpdateCliente = async (values: ClienteFormValues) => {
+    if (!cliente) return;
+    try {
+      setIsUpdatingCliente(true);
+      setEditClienteError("");
+      const { data } = await updateClienteService(cliente.id, {
+        nombre: values.nombre.trim(),
+        telefono: values.telefono?.trim() || null,
+        email: values.email?.trim() || null,
+        notas: values.notas?.trim() || null,
+      });
+      setCliente(data);
+      setShowEditClienteDialog(false);
+    } catch (error) {
+      console.error("Error actualizando cliente:", error);
+      setEditClienteError(
+        getApiErrorMessage(error, "No fue posible actualizar los datos del cliente.")
+      );
+    } finally {
+      setIsUpdatingCliente(false);
+    }
+  };
+
   const toggleSinAnticipo = async () => {
     if (!cliente) return;
     try {
+      setIsUpdatingAnticipo(true);
       setErrorMessage("");
       const { data } = await autorizarSinAnticipoService(
         cliente.id,
         !cliente.autorizadoSinAnticipo
       );
       setCliente(data);
+      setShowAnticipoDialog(false);
     } catch (error) {
       console.error("Error actualizando autorización:", error);
       setErrorMessage("No fue posible actualizar la autorización de anticipo.");
+    } finally {
+      setIsUpdatingAnticipo(false);
     }
   };
 
-  const onAddDestinatario = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!cliente || !destNombre.trim()) return;
+  const onAddDestinatario = async (values: DestinatarioFormValues) => {
+    if (!cliente) return;
 
     try {
       setIsAddingDest(true);
       setErrorMessage("");
       const { data } = await addDestinatarioService(cliente.id, {
-        nombre: destNombre.trim(),
-        relacion: destRelacion.trim() || null,
+        nombre: values.nombre.trim(),
+        relacion: values.relacion?.trim() || null,
       });
       setCliente({
         ...cliente,
         destinatarios: [...cliente.destinatarios, data],
       });
-      setDestNombre("");
-      setDestRelacion("");
+      destForm.reset({ nombre: "", relacion: "" });
       setActiveDestId(data.id);
     } catch (error) {
       console.error("Error agregando destinatario:", error);
@@ -137,16 +226,22 @@ const ClienteDetallePage = () => {
     if (!cliente || !tipoSeleccionado?.esquemaActivo) return;
 
     const valoresNumericos: Record<string, number> = {};
+    const nextErrors: Record<string, string> = {};
     for (const campo of tipoSeleccionado.esquemaActivo.camposRequeridos) {
-      const numero = Number(valoresMedidas[campo]);
-      if (Number.isNaN(numero) || numero <= 0) {
-        setErrorMessage(
-          `La medida "${campo}" debe ser un número mayor que cero.`
-        );
-        return;
+      const raw = (valoresMedidas[campo] ?? "").trim();
+      const numero = Number(raw);
+      if (!raw || Number.isNaN(numero) || numero <= 0) {
+        nextErrors[campo] = "Debe ser mayor a 0.";
+      } else {
+        valoresNumericos[campo] = numero;
       }
-      valoresNumericos[campo] = numero;
     }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setMedidasErrors(nextErrors);
+      return;
+    }
+    setMedidasErrors({});
 
     try {
       setIsSavingMedida(true);
@@ -222,21 +317,35 @@ const ClienteDetallePage = () => {
             {[cliente.telefono, cliente.email].filter(Boolean).join(" · ") ||
               "Sin datos de contacto"}
           </p>
+          {cliente.notas && (
+            <p className="text-xs text-muted-foreground/90">{cliente.notas}</p>
+          )}
         </div>
 
-        {canExemptAdvance && (
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
-            variant={cliente.autorizadoSinAnticipo ? "outline" : "secondary"}
-            className="h-10 gap-2"
-            onClick={toggleSinAnticipo}
+            variant="outline"
+            className="h-9 gap-2"
+            onClick={openEditClienteDialog}
           >
-            <ShieldCheck className="h-4 w-4" />
-            {cliente.autorizadoSinAnticipo
-              ? "Revocar permiso sin anticipo"
-              : "Autorizar pedidos sin anticipo"}
+            <Pencil className="h-3.5 w-3.5" />
+            Editar
           </Button>
-        )}
+          {canExemptAdvance && (
+            <Button
+              type="button"
+              variant={cliente.autorizadoSinAnticipo ? "outline" : "secondary"}
+              className="h-9 gap-2"
+              onClick={() => setShowAnticipoDialog(true)}
+            >
+              <ShieldCheck className="h-4 w-4" />
+              {cliente.autorizadoSinAnticipo
+                ? "Pedir anticipo"
+                : "Permitir sin anticipo"}
+            </Button>
+          )}
+        </div>
       </div>
 
       {errorMessage && (
@@ -261,34 +370,67 @@ const ClienteDetallePage = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form
-            onSubmit={onAddDestinatario}
-            className="grid gap-3 sm:grid-cols-3"
-          >
-            <Input
-              value={destNombre}
-              onChange={(e) => setDestNombre(e.target.value)}
-              placeholder="Nombre del destinatario *"
-              className="h-11"
-              required
-            />
-            <Input
-              value={destRelacion}
-              onChange={(e) => setDestRelacion(e.target.value)}
-              placeholder="Relación (Titular, Hijo, etc.)"
-              className="h-11"
-            />
-            <Button type="submit" className="h-11 gap-2" disabled={isAddingDest}>
-              <Plus className="h-4 w-4" />
-              {isAddingDest ? "Agregando..." : "Agregar destinatario"}
-            </Button>
-          </form>
+          <Form {...destForm}>
+            <form
+              onSubmit={destForm.handleSubmit(onAddDestinatario)}
+              noValidate
+              className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-start"
+            >
+              <FormField
+                control={destForm.control}
+                name="nombre"
+                render={({ field }) => (
+                  <FormItem className="space-y-1">
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="Nombre del destinatario *"
+                        className="h-11"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={destForm.control}
+                name="relacion"
+                render={({ field }) => (
+                  <FormItem className="space-y-1">
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="h-11">
+                          <SelectValue placeholder="Relación (opcional)" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {RELACIONES_DESTINATARIO.map((rel) => (
+                          <SelectItem key={rel} value={rel}>
+                            {rel}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button
+                type="submit"
+                className="h-11 w-full gap-2 px-4 sm:w-auto"
+                disabled={isAddingDest}
+              >
+                <Plus className="h-4 w-4" />
+                {isAddingDest ? "Agregando..." : "Agregar destinatario"}
+              </Button>
+            </form>
+          </Form>
         </CardContent>
       </Card>
 
       {/* Destinatarios y sus medidas */}
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold">Destinatarios y medidas</h2>
+        <h2 className="text-lg font-semibold text-[#254D70] dark:text-[#EDF2F7]">Destinatarios y medidas</h2>
 
         {cliente.destinatarios.length === 0 ? (
           <Card>
@@ -325,6 +467,7 @@ const ClienteDetallePage = () => {
                 {activeDestId === dest.id && (
                   <form
                     onSubmit={(e) => onSaveMedida(e, dest.id)}
+                    noValidate
                     className="space-y-4 rounded-xl border border-border bg-muted/20 p-4"
                   >
                     <div className="grid gap-3 sm:grid-cols-2">
@@ -335,6 +478,7 @@ const ClienteDetallePage = () => {
                           onValueChange={(value) => {
                             setSelectedTipoId(value);
                             setValoresMedidas({});
+                            setMedidasErrors({});
                           }}
                         >
                           <SelectTrigger id={`tipo-${dest.id}`}>
@@ -382,15 +526,27 @@ const ClienteDetallePage = () => {
                                 step="0.1"
                                 min="0.1"
                                 value={valoresMedidas[campo] || ""}
-                                onChange={(e) =>
+                                aria-invalid={Boolean(medidasErrors[campo])}
+                                onChange={(e) => {
                                   setValoresMedidas((prev) => ({
                                     ...prev,
                                     [campo]: e.target.value,
-                                  }))
-                                }
+                                  }));
+                                  if (medidasErrors[campo]) {
+                                    setMedidasErrors((prev) => {
+                                      const next = { ...prev };
+                                      delete next[campo];
+                                      return next;
+                                    });
+                                  }
+                                }}
                                 className="h-11"
-                                required
                               />
+                              {medidasErrors[campo] && (
+                                <p className="text-xs font-medium text-[#BA1A1A] dark:text-[#FFB4AB]">
+                                  {medidasErrors[campo]}
+                                </p>
+                              )}
                             </div>
                           )
                         )}
@@ -425,31 +581,63 @@ const ClienteDetallePage = () => {
                     Sin medidas registradas todavía.
                   </p>
                 ) : (
-                  <div className="space-y-2.5">
-                    {dest.medidas.map((m) => (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    {Object.values(
+                      [...dest.medidas]
+                        .sort(
+                          (a, b) =>
+                            new Date(b.fechaToma).getTime() -
+                            new Date(a.fechaToma).getTime()
+                        )
+                        .reduce<Record<string, (typeof dest.medidas)[number]>>(
+                          (acc, item) => {
+                            if (!acc[item.tipoPrendaId]) {
+                              acc[item.tipoPrendaId] = item;
+                            }
+                            return acc;
+                          },
+                          {}
+                        )
+                    ).map((m) => (
                       <div
                         key={m.id}
-                        className="rounded-lg border border-border/60 bg-background/50 p-3 text-xs"
+                        className="flex flex-col rounded-xl border border-[#CDC6BA]/60 bg-[#FBF3E6]/45 p-3.5 text-xs dark:border-[#2B3B4E] dark:bg-[#162436]/50"
                       >
-                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-foreground">
-                            {m.tipoPrendaNombre} · v{m.versionEsquema} ({m.unidad})
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-muted-foreground">
-                            <MapPin className="h-3 w-3" />
+                        <div className="mb-2 space-y-1 border-b border-[#CDC6BA]/50 pb-2 dark:border-[#2B3B4E]/50">
+                          <div className="flex items-center gap-2 font-semibold text-foreground">
+                            <GarmentIcon
+                              codigoOrNombre={m.tipoPrendaNombre}
+                              className="h-4 w-4 shrink-0 text-[#7C5730] dark:text-[#EEBD8E]"
+                            />
+                            <span className="truncate">
+                              {m.tipoPrendaNombre} · v{m.versionEsquema} ({m.unidad})
+                            </span>
+                          </div>
+                          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                            <MapPin className="h-3 w-3 shrink-0" />
                             {m.lugarToma} ·{" "}
                             {new Date(m.fechaToma).toLocaleDateString()}
                           </span>
                         </div>
-                        <div className="flex flex-wrap gap-1.5">
+                        <dl className="flex-1 divide-y divide-dashed divide-[#CDC6BA]/55 dark:divide-[#2B3B4E]/60">
                           {Object.entries(m.valores).map(([k, v]) => (
-                            <Badge key={k} variant="outline" className="font-mono">
-                              {k}: {v}
-                            </Badge>
+                            <div
+                              key={k}
+                              className="flex items-center justify-between py-1.5"
+                            >
+                              <dt className="truncate text-[#4B463E] dark:text-[#B4C0CE]">
+                                {formatMedidaLabel(k)}
+                              </dt>
+                              <dd className="ml-2 shrink-0 font-semibold tabular-nums text-[#1E1B14] dark:text-[#EDF2F7]">
+                                {v} {m.unidad}
+                              </dd>
+                            </div>
                           ))}
-                        </div>
+                        </dl>
                         {m.notas && (
-                          <p className="mt-2 text-muted-foreground">{m.notas}</p>
+                          <p className="mt-2 border-t border-[#CDC6BA]/40 pt-2 text-muted-foreground dark:border-[#2B3B4E]/40">
+                            {m.notas}
+                          </p>
                         )}
                       </div>
                     ))}
@@ -460,6 +648,180 @@ const ClienteDetallePage = () => {
           ))
         )}
       </div>
+
+      <Dialog open={showAnticipoDialog} onOpenChange={setShowAnticipoDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FFEEE0] text-[#7C5730] dark:bg-[#332414] dark:text-[#EEBD8E]">
+                <ShieldCheck className="h-4 w-4" />
+              </div>
+              <div>
+                <DialogTitle>
+                  {cliente.autorizadoSinAnticipo
+                    ? "Volver a pedir anticipo"
+                    : "Permitir pedidos sin anticipo"}
+                </DialogTitle>
+                <DialogDescription>{cliente.nombre}</DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <p className="text-sm leading-relaxed text-[#4B463E] dark:text-[#B4C0CE]">
+            {cliente.autorizadoSinAnticipo
+              ? "En los próximos pedidos de este cliente se volverá a pedir anticipo para confirmar."
+              : "Este cliente podrá hacer pedidos sin dejar dinero por adelantado."}
+          </p>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isUpdatingAnticipo}
+              onClick={() => setShowAnticipoDialog(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant={cliente.autorizadoSinAnticipo ? "destructive" : "default"}
+              disabled={isUpdatingAnticipo}
+              onClick={toggleSinAnticipo}
+            >
+              {isUpdatingAnticipo && (
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+              )}
+              {cliente.autorizadoSinAnticipo ? "Pedir anticipo" : "Permitir"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={showEditClienteDialog}
+        onOpenChange={(open) => {
+          setShowEditClienteDialog(open);
+          if (!open) {
+            setEditClienteError("");
+            editClienteForm.clearErrors();
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FFEEE0] text-[#7C5730] dark:bg-[#332414] dark:text-[#EEBD8E]">
+                <Pencil className="h-4 w-4" />
+              </div>
+              <div>
+                <DialogTitle>Editar cliente</DialogTitle>
+                <DialogDescription>
+                  Actualiza los datos de contacto y notas de {cliente.nombre}.
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <Form {...editClienteForm}>
+            <form
+              onSubmit={editClienteForm.handleSubmit(onUpdateCliente)}
+              noValidate
+              className="space-y-3"
+            >
+              {editClienteError && (
+                <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
+                  {editClienteError}
+                </p>
+              )}
+
+              <FormField
+                control={editClienteForm.control}
+                name="nombre"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nombre completo *</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Ej. Carlos Mendoza" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <FormField
+                  control={editClienteForm.control}
+                  name="telefono"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Teléfono / WhatsApp</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Ej. 7788-9900" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editClienteForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Correo electrónico</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          type="email"
+                          placeholder="correo@ejemplo.com"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={editClienteForm.control}
+                name="notas"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Notas</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        rows={3}
+                        maxLength={500}
+                        placeholder="Preferencias de contacto u observaciones"
+                        className="h-20 resize-none rounded-xl"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter className="pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isUpdatingCliente}
+                  onClick={() => setShowEditClienteDialog(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={isUpdatingCliente}>
+                  {isUpdatingCliente && (
+                    <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                  )}
+                  Guardar cambios
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 };
