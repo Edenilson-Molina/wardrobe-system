@@ -1,3 +1,7 @@
+import { CreditCard, Loader2, Play, ShieldCheck } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -6,28 +10,54 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { EstadoPedido } from "../types/pedidos.interface";
 
 interface PedidoResumenCardProps {
+  estado: EstadoPedido;
   totalAcordado: number;
   anticipoAcordado: number;
+  totalPagado: number;
   saldoPendiente: number;
-  porcentajeAnticipo: number;
+  porcentajePagado: number;
+  clienteAutorizadoSinAnticipo?: boolean;
+  puedeIniciarProduccion?: boolean;
+  isHabilitandoProduccion?: boolean;
+  onOpenPagos: () => void;
+  onHabilitarProduccion?: () => void;
   className?: string;
 }
 
 export function PedidoResumenCard({
+  estado,
   totalAcordado,
   anticipoAcordado,
+  totalPagado,
   saldoPendiente,
-  porcentajeAnticipo,
+  porcentajePagado,
+  clienteAutorizadoSinAnticipo = false,
+  puedeIniciarProduccion = false,
+  isHabilitandoProduccion = false,
+  onOpenPagos,
+  onHabilitarProduccion,
   className = "",
 }: PedidoResumenCardProps) {
   return (
-    <Card className={className}>
+    <Card className={`animate-atelier-enter transition-all duration-200 ${className}`}>
       <CardHeader className="pb-3">
-        <CardDescription className="text-xs font-semibold uppercase tracking-[0.06em] text-[#7C5730] dark:text-[#EEBD8E]">
-          Resumen de pago
-        </CardDescription>
+        <div className="flex items-center justify-between gap-2">
+          <CardDescription className="text-xs font-semibold uppercase tracking-[0.06em] text-[#7C5730] dark:text-[#EEBD8E]">
+            Resumen de pago
+          </CardDescription>
+          {clienteAutorizadoSinAnticipo && (
+            <Badge
+              variant="outline"
+              className="gap-1 border-[#B4885D]/50 bg-[#FFEEE0] text-[11px] text-[#472A06] dark:border-[#EEBD8E]/40 dark:bg-[#332414] dark:text-[#FFDCBD]"
+            >
+              <ShieldCheck className="h-3 w-3" />
+              Sin anticipo
+            </Badge>
+          )}
+        </div>
         <CardTitle className="font-['Crimson_Pro',serif] text-3xl font-semibold tabular-nums text-[#1E1B14] dark:text-[#EDF2F7]">
           ${totalAcordado.toFixed(2)}
         </CardTitle>
@@ -35,26 +65,34 @@ export function PedidoResumenCard({
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="space-y-2 pt-3 dark:border-[#2B3B4E]/50 print:hidden">
+        <div className="space-y-2 pt-1 print:hidden">
           <div className="flex items-center justify-between text-xs font-medium text-[#4B463E] dark:text-[#B4C0CE]">
             <span>Progreso de pago</span>
             <span className="font-semibold tabular-nums text-[#1E1B14] dark:text-[#EDF2F7]">
-              {porcentajeAnticipo}%
+              {porcentajePagado}%
             </span>
           </div>
-          <Progress value={porcentajeAnticipo} />
+          <Progress value={porcentajePagado} />
         </div>
 
         <dl className="divide-y divide-[#CDC6BA]/50 border-t border-[#CDC6BA]/50 text-sm dark:divide-[#2B3B4E]/50 dark:border-[#2B3B4E]/50">
-          <div className="flex items-center justify-between py-2.5">
-            <dt className="text-[#4B463E] dark:text-[#B4C0CE]">
-              Anticipo recibido
-            </dt>
-            <dd className="font-semibold tabular-nums text-[#1E1B14] dark:text-[#EDF2F7]">
-              ${anticipoAcordado.toFixed(2)}
+          {anticipoAcordado > 0 && (
+            <div className="flex items-center justify-between py-2">
+              <dt className="text-[#4B463E] dark:text-[#B4C0CE]">
+                Anticipo acordado
+              </dt>
+              <dd className="font-medium tabular-nums text-[#4B463E] dark:text-[#B4C0CE]">
+                ${anticipoAcordado.toFixed(2)}
+              </dd>
+            </div>
+          )}
+          <div className="flex items-center justify-between py-2">
+            <dt className="text-[#4B463E] dark:text-[#B4C0CE]">Total pagado</dt>
+            <dd className="font-semibold tabular-nums text-[#1F6E43] dark:text-[#7CE0A6]">
+              ${totalPagado.toFixed(2)}
             </dd>
           </div>
-          <div className="flex items-center justify-between py-2.5">
+          <div className="flex items-center justify-between py-2">
             <dt className="text-[#4B463E] dark:text-[#B4C0CE]">
               Pendiente por pagar
             </dt>
@@ -63,6 +101,46 @@ export function PedidoResumenCard({
             </dd>
           </div>
         </dl>
+
+        <div className="flex flex-col gap-2 pt-1 print:hidden">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onOpenPagos}
+            className="w-full justify-center gap-2"
+          >
+            <CreditCard className="h-4 w-4" />
+            {saldoPendiente > 0 ? "Registrar / ver pagos" : "Ver historial de pagos"}
+          </Button>
+
+          {estado === "Confirmado" && onHabilitarProduccion && (
+            <>
+              <Button
+                type="button"
+                disabled={!puedeIniciarProduccion || isHabilitandoProduccion}
+                onClick={onHabilitarProduccion}
+                className="w-full justify-center gap-2"
+              >
+                {isHabilitandoProduccion ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Habilitando...
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-4 w-4" />
+                    Habilitar producción
+                  </>
+                )}
+              </Button>
+              {!puedeIniciarProduccion && (
+                <p className="text-center text-xs text-[#4B463E] dark:text-[#B4C0CE]">
+                  Registra el anticipo acordado para habilitar el paso a taller.
+                </p>
+              )}
+            </>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

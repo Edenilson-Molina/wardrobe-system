@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -9,6 +9,7 @@ import {
   PackageCheck,
   Printer,
   Scissors,
+  ShoppingBag,
   Truck,
 } from "lucide-react";
 
@@ -16,12 +17,19 @@ import {
   AlternatingTimeline,
   TimelineStepItem,
 } from "@/components/shared/AlternatingTimeline";
+import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getApiErrorMessage } from "@/utils/apiError";
+import { MaterialesPedidoDialog } from "../components/MaterialesPedidoDialog";
 import { ObservacionesPedidoDialog } from "../components/ObservacionesPedidoDialog";
+import { PagosPedidoDialog } from "../components/PagosPedidoDialog";
 import { PedidoPrendaCard } from "../components/PedidoPrendaCard";
 import { PedidoResumenCard } from "../components/PedidoResumenCard";
-import { getPedidoByIdService } from "../services/pedidos.services";
+import {
+  getPedidoByIdService,
+  habilitarProduccionPedidoService,
+} from "../services/pedidos.services";
 import { EstadoPedido, PedidoDetalleResponse } from "../types/pedidos.interface";
 
 const PEDIDO_STEPS_BASE: Omit<TimelineStepItem, "date">[] = [
@@ -100,25 +108,49 @@ const PedidoDetallePage = () => {
   const [pedido, setPedido] = useState<PedidoDetalleResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [actionError, setActionError] = useState("");
   const [showObsDialog, setShowObsDialog] = useState(false);
+  const [showPagosDialog, setShowPagosDialog] = useState(false);
+  const [showMaterialesDialog, setShowMaterialesDialog] = useState(false);
+  const [isHabilitando, setIsHabilitando] = useState(false);
+
+  const cargarPedido = useCallback(async (silent = false) => {
+    if (!id) return;
+    try {
+      if (!silent) setIsLoading(true);
+      setErrorMessage("");
+      const { data } = await getPedidoByIdService(id);
+      setPedido(data);
+    } catch (error) {
+      console.error("Error cargando pedido:", error);
+      setErrorMessage("No fue posible cargar el detalle del pedido.");
+    } finally {
+      if (!silent) setIsLoading(false);
+    }
+  }, [id]);
 
   useEffect(() => {
-    const cargar = async () => {
-      if (!id) return;
-      try {
-        setIsLoading(true);
-        setErrorMessage("");
-        const { data } = await getPedidoByIdService(id);
-        setPedido(data);
-      } catch (error) {
-        console.error("Error cargando pedido:", error);
-        setErrorMessage("No fue posible cargar el detalle del pedido.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    void cargar();
-  }, [id]);
+    void cargarPedido();
+  }, [cargarPedido]);
+
+  const handleHabilitarProduccion = async () => {
+    if (!pedido) return;
+    try {
+      setIsHabilitando(true);
+      setActionError("");
+      const { data } = await habilitarProduccionPedidoService(pedido.id);
+      setPedido(data);
+    } catch (error) {
+      setActionError(
+        getApiErrorMessage(
+          error,
+          "No fue posible habilitar el pedido a producción."
+        )
+      );
+    } finally {
+      setIsHabilitando(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -137,10 +169,12 @@ const PedidoDetallePage = () => {
     );
   }
 
-  const saldoPendiente = Math.max(0, pedido.totalAcordado - pedido.anticipoAcordado);
-  const porcentajeAnticipo =
+  const totalPagado = pedido.totalPagado ?? 0;
+  const saldoPendiente =
+    pedido.saldoPendiente ?? Math.max(0, pedido.totalAcordado - totalPagado);
+  const porcentajePagado =
     pedido.totalAcordado > 0
-      ? Math.min(100, Math.round((pedido.anticipoAcordado / pedido.totalAcordado) * 100))
+      ? Math.min(100, Math.round((totalPagado / pedido.totalAcordado) * 100))
       : 0;
   const currentStepIndex = PEDIDO_STEPS_BASE.findIndex((s) => s.key === pedido.estado);
   const timelineSteps: TimelineStepItem[] = PEDIDO_STEPS_BASE.map((step, index) => ({
@@ -221,6 +255,15 @@ const PedidoDetallePage = () => {
           <Button
             type="button"
             variant="outline"
+            onClick={() => setShowMaterialesDialog(true)}
+            className="h-10 shrink-0 gap-2"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            Materiales
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
             onClick={() => setShowObsDialog(true)}
             className="h-10 shrink-0 gap-2 border-[#B4885D]/50 text-[#7C5730] hover:bg-[#FFEEE0] dark:border-[#EEBD8E]/40 dark:text-[#EEBD8E] dark:hover:bg-[#332414]"
           >
@@ -241,6 +284,8 @@ const PedidoDetallePage = () => {
         </div>
       </section>
 
+      {actionError && <ErrorBanner message={actionError} />}
+
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {pedido.estado !== "Cancelado" && (
           <AlternatingTimeline
@@ -252,10 +297,17 @@ const PedidoDetallePage = () => {
         )}
 
         <PedidoResumenCard
+          estado={pedido.estado}
           totalAcordado={pedido.totalAcordado}
           anticipoAcordado={pedido.anticipoAcordado}
+          totalPagado={totalPagado}
           saldoPendiente={saldoPendiente}
-          porcentajeAnticipo={porcentajeAnticipo}
+          porcentajePagado={porcentajePagado}
+          clienteAutorizadoSinAnticipo={pedido.clienteAutorizadoSinAnticipo}
+          puedeIniciarProduccion={pedido.puedeIniciarProduccion}
+          isHabilitandoProduccion={isHabilitando}
+          onOpenPagos={() => setShowPagosDialog(true)}
+          onHabilitarProduccion={() => void handleHabilitarProduccion()}
           className={`order-1 lg:order-2 ${
             pedido.estado !== "Cancelado" ? "lg:col-span-4" : "lg:col-span-5"
           }`}
@@ -317,6 +369,23 @@ const PedidoDetallePage = () => {
               : prev
           )
         }
+      />
+
+      <PagosPedidoDialog
+        open={showPagosDialog}
+        onOpenChange={setShowPagosDialog}
+        pedidoId={pedido.id}
+        correlativo={pedido.correlativo}
+        clienteNombre={pedido.clienteNombre}
+        onUpdated={() => cargarPedido(true)}
+      />
+
+      <MaterialesPedidoDialog
+        open={showMaterialesDialog}
+        onOpenChange={setShowMaterialesDialog}
+        pedidoId={pedido.id}
+        correlativo={pedido.correlativo}
+        prendas={pedido.prendas}
       />
     </div>
   );
