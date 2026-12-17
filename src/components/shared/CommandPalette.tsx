@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Box,
@@ -43,6 +43,8 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
   const { setTheme } = useTheme();
   const [query, setQuery] = useState("");
   const [dynamicItems, setDynamicItems] = useState<CommandItem[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -202,6 +204,29 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
     );
   }, [query, staticItems, dynamicItems]);
 
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, open]);
+
+  useEffect(() => {
+    itemRefs.current[activeIndex]?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex]);
+
+  const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (filtered.length === 0) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % filtered.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      filtered[activeIndex]?.onSelect();
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl gap-0 overflow-hidden p-0">
@@ -218,6 +243,7 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleInputKeyDown}
             placeholder="Buscar cliente, COT-..., PED-... o sección…"
             className="h-9 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
           />
@@ -230,14 +256,23 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
             </p>
           ) : (
             <ul className="space-y-1">
-              {filtered.map((item) => {
+              {filtered.map((item, index) => {
                 const Icon = item.icon;
+                const isSelected = index === activeIndex;
                 return (
                   <li key={item.id}>
                     <button
+                      ref={(el) => {
+                        itemRefs.current[index] = el;
+                      }}
                       type="button"
+                      onMouseEnter={() => setActiveIndex(index)}
                       onClick={item.onSelect}
-                      className="flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors hover:bg-[#F5EDE1] focus-visible:bg-[#F5EDE1] focus-visible:outline-none dark:hover:bg-[#162436] dark:focus-visible:bg-[#162436]"
+                      className={`flex w-full items-center justify-between gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors focus-visible:outline-none ${
+                        isSelected
+                          ? "bg-[#F5EDE1] dark:bg-[#162436]"
+                          : "hover:bg-[#F5EDE1]/70 dark:hover:bg-[#162436]/70"
+                      }`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <Icon className="h-4 w-4 shrink-0 text-[#7C5730] dark:text-[#EEBD8E]" />

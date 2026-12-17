@@ -51,7 +51,7 @@ const MainLayout = ({ children }: PropsWithChildren) => {
         {/* Barra de navegación inferior flotante estilo iOS */}
         <nav
           aria-label="Navegación principal móvil"
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-30 mx-auto max-w-md rounded-full border border-[#CDC6BA]/70 bg-white/90 p-1.5 shadow-[0_14px_32px_-10px_rgba(20,35,52,0.22)] backdrop-blur-md dark:border-[#2B3B4E]/80 dark:bg-[#111C2B]/90 dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.55)] md:hidden"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 right-4 z-30 mx-auto max-w-md rounded-full border border-[#CDC6BA]/70 bg-white/90 p-1.5 shadow-[0_14px_32px_-10px_rgba(20,35,52,0.22)] backdrop-blur-md dark:border-[#2B3B4E]/80 dark:bg-[#111C2B]/90 dark:shadow-[0_14px_32px_-10px_rgba(0,0,0,0.55)] md:hidden print:hidden"
         >
           <div className="grid grid-cols-5 gap-1">
             {MOBILE_TABS.map((tab) => {

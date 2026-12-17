@@ -118,7 +118,7 @@ export function AppSidebar() {
   return (
     <Sidebar
       variant="sidebar"
-      className="bg-[#142334] dark:bg-[#111C2B] text-white border-r border-white/10 dark:border-[#2B3B4E]/50"
+      className="bg-[#142334] dark:bg-[#111C2B] text-white border-r border-white/10 dark:border-[#2B3B4E]/50 print:hidden"
     >
       <SidebarHeader className="pb-2">
         <div className="flex flex-col items-center gap-2 justify-center pt-4">
