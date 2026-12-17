@@ -143,6 +143,28 @@ const ClienteDetallePage = () => {
 
   const tipoSeleccionado = tiposPrenda.find((t) => t.id === selectedTipoId);
 
+  const prefillMedidas = (destId: string, tipoId: string) => {
+    setMedidasErrors({});
+    const dest = cliente?.destinatarios.find((d) => d.id === destId);
+    const ultima = dest?.medidas
+      .filter((m) => m.tipoPrendaId === tipoId)
+      .sort(
+        (a, b) =>
+          new Date(b.fechaToma).getTime() - new Date(a.fechaToma).getTime()
+      )[0];
+    if (ultima) {
+      const next: Record<string, string> = {};
+      for (const [k, v] of Object.entries(ultima.valores)) {
+        next[k] = String(v);
+      }
+      setValoresMedidas(next);
+      setNotasMedida(ultima.notas ?? "");
+    } else {
+      setValoresMedidas({});
+      setNotasMedida("");
+    }
+  };
+
   const openEditClienteDialog = () => {
     if (!cliente) return;
     setEditClienteError("");
@@ -454,9 +476,17 @@ const ClienteDetallePage = () => {
                   variant="outline"
                   size="sm"
                   className="h-9 gap-1.5"
-                  onClick={() =>
-                    setActiveDestId(activeDestId === dest.id ? null : dest.id)
-                  }
+                  onClick={() => {
+                    if (activeDestId === dest.id) {
+                      setActiveDestId(null);
+                      setMedidasErrors({});
+                    } else {
+                      setActiveDestId(dest.id);
+                      if (selectedTipoId) {
+                        prefillMedidas(dest.id, selectedTipoId);
+                      }
+                    }
+                  }}
                 >
                   <Ruler className="h-4 w-4" />
                   {activeDestId === dest.id ? "Cerrar" : "Tomar medidas"}
@@ -464,117 +494,203 @@ const ClienteDetallePage = () => {
               </CardHeader>
 
               <CardContent className="space-y-4">
-                {activeDestId === dest.id && (
-                  <form
-                    onSubmit={(e) => onSaveMedida(e, dest.id)}
-                    noValidate
-                    className="space-y-4 rounded-xl border border-border bg-muted/20 p-4"
-                  >
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div className="space-y-1.5">
-                        <Label htmlFor={`tipo-${dest.id}`}>Tipo de prenda</Label>
-                        <Select
-                          value={selectedTipoId}
-                          onValueChange={(value) => {
-                            setSelectedTipoId(value);
-                            setValoresMedidas({});
-                            setMedidasErrors({});
-                          }}
-                        >
-                          <SelectTrigger id={`tipo-${dest.id}`}>
-                            <SelectValue placeholder="Selecciona una prenda" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {tiposPrenda.map((t) => (
-                              <SelectItem key={t.id} value={t.id}>
-                                {t.nombre} · {t.genero}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                <div
+                  className={`grid transition-[grid-template-rows,opacity,transform] duration-300 ease-out ${
+                    activeDestId === dest.id
+                      ? "grid-rows-[1fr] translate-y-0 opacity-100"
+                      : "pointer-events-none grid-rows-[0fr] -translate-y-2 opacity-0"
+                  }`}
+                  aria-hidden={activeDestId !== dest.id}
+                >
+                  <div className="overflow-hidden">
+                    <form
+                      onSubmit={(e) => onSaveMedida(e, dest.id)}
+                      noValidate
+                      className="space-y-4 rounded-xl border border-[#CDC6BA]/70 bg-[#FBF3E6]/45 p-4 dark:border-[#2B3B4E] dark:bg-[#162436]/50"
+                    >
+                      <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div className="flex flex-col gap-2">
+                          <Label className="block text-xs uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE]">
+                            Prenda
+                          </Label>
+                        {tiposPrenda.length <= 4 ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {tiposPrenda.map((t) => {
+                              const active = t.id === selectedTipoId;
+                              return (
+                                <Button
+                                  key={t.id}
+                                  type="button"
+                                  size="sm"
+                                  variant={active ? "default" : "outline"}
+                                  className="h-9 gap-1.5"
+                                  onClick={() => {
+                                    setSelectedTipoId(t.id);
+                                    prefillMedidas(dest.id, t.id);
+                                  }}
+                                >
+                                  <GarmentIcon
+                                    codigoOrNombre={t.codigo || t.nombre}
+                                    className="h-3.5 w-3.5"
+                                  />
+                                  {t.nombre}
+                                </Button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <Select
+                            value={selectedTipoId}
+                            onValueChange={(value) => {
+                              setSelectedTipoId(value);
+                              prefillMedidas(dest.id, value);
+                            }}
+                          >
+                            <SelectTrigger id={`tipo-${dest.id}`} className="h-9 w-56">
+                              <SelectValue placeholder="Selecciona una prenda" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {tiposPrenda.map((t) => (
+                                <SelectItem key={t.id} value={t.id}>
+                                  {t.nombre} · {t.genero}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
                       </div>
 
-                      <div className="space-y-1.5">
-                        <Label htmlFor={`lugar-${dest.id}`}>Lugar de toma</Label>
-                        <Select value={lugarToma} onValueChange={setLugarToma}>
-                          <SelectTrigger id={`lugar-${dest.id}`}>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Taller">Taller</SelectItem>
-                            <SelectItem value="Domicilio">Domicilio</SelectItem>
-                          </SelectContent>
-                        </Select>
+                      <div className="flex flex-col gap-2">
+                        <Label className="block text-xs uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE]">
+                          Lugar de toma
+                        </Label>
+                        <div className="inline-flex rounded-[10px] border border-[#CDC6BA] bg-white p-0.5 dark:border-[#2B3B4E] dark:bg-[#111C2B]">
+                          {(["Taller", "Domicilio"] as const).map((lugar) => {
+                            const active = lugarToma === lugar;
+                            return (
+                              <Button
+                                key={lugar}
+                                type="button"
+                                size="sm"
+                                variant={active ? "default" : "ghost"}
+                                className="h-8 rounded-[8px] px-3 text-xs"
+                                onClick={() => setLugarToma(lugar)}
+                              >
+                                {lugar}
+                              </Button>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
 
                     {tipoSeleccionado?.esquemaActivo && (
-                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                        {tipoSeleccionado.esquemaActivo.camposRequeridos.map(
-                          (campo) => (
-                            <div key={campo} className="space-y-1">
-                              <Label
-                                htmlFor={`medida-${dest.id}-${campo}`}
-                                className="text-xs capitalize"
-                              >
-                                {campo.replace(/_/g, " ")} (
-                                {tipoSeleccionado.esquemaActivo?.unidad})
-                              </Label>
-                              <Input
-                                id={`medida-${dest.id}-${campo}`}
-                                type="number"
-                                step="0.1"
-                                min="0.1"
-                                value={valoresMedidas[campo] || ""}
-                                aria-invalid={Boolean(medidasErrors[campo])}
-                                onChange={(e) => {
-                                  setValoresMedidas((prev) => ({
-                                    ...prev,
-                                    [campo]: e.target.value,
-                                  }));
-                                  if (medidasErrors[campo]) {
-                                    setMedidasErrors((prev) => {
-                                      const next = { ...prev };
-                                      delete next[campo];
-                                      return next;
-                                    });
-                                  }
-                                }}
-                                className="h-11"
-                              />
-                              {medidasErrors[campo] && (
-                                <p className="text-xs font-medium text-[#BA1A1A] dark:text-[#FFB4AB]">
-                                  {medidasErrors[campo]}
-                                </p>
-                              )}
-                            </div>
-                          )
+                      <div
+                        key={selectedTipoId}
+                        className="space-y-2 animate-in fade-in-0 duration-200"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-medium uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE]">
+                            Medidas ({tipoSeleccionado.esquemaActivo.unidad})
+                          </span>
+                          {Object.values(valoresMedidas).some(Boolean) && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2 text-xs text-[#7C5730] dark:text-[#EEBD8E]"
+                              onClick={() => {
+                                setValoresMedidas({});
+                                setMedidasErrors({});
+                              }}
+                            >
+                              Limpiar
+                            </Button>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                          {tipoSeleccionado.esquemaActivo.camposRequeridos.map(
+                            (campo) => (
+                              <div key={campo} className="space-y-1">
+                                <Label
+                                  htmlFor={`medida-${dest.id}-${campo}`}
+                                  className="text-xs text-[#4B463E] dark:text-[#B4C0CE]"
+                                >
+                                  {formatMedidaLabel(campo)}
+                                </Label>
+                                <div className="relative flex items-center">
+                                  <Input
+                                    id={`medida-${dest.id}-${campo}`}
+                                    type="number"
+                                    inputMode="decimal"
+                                    step="0.1"
+                                    min="0.1"
+                                    placeholder="0"
+                                    value={valoresMedidas[campo] || ""}
+                                    aria-invalid={Boolean(medidasErrors[campo])}
+                                    onChange={(e) => {
+                                      setValoresMedidas((prev) => ({
+                                        ...prev,
+                                        [campo]: e.target.value,
+                                      }));
+                                      if (medidasErrors[campo]) {
+                                        setMedidasErrors((prev) => {
+                                          const next = { ...prev };
+                                          delete next[campo];
+                                          return next;
+                                        });
+                                      }
+                                    }}
+                                    className="h-10 pr-9 tabular-nums"
+                                  />
+                                  <span className="pointer-events-none absolute right-3 text-xs text-muted-foreground">
+                                    {tipoSeleccionado.esquemaActivo?.unidad}
+                                  </span>
+                                </div>
+                              </div>
+                            )
+                          )}
+                        </div>
+
+                        {Object.keys(medidasErrors).length > 0 && (
+                          <p className="text-xs font-medium text-[#BA1A1A] dark:text-[#FFB4AB]">
+                            Completa los campos marcados con valores mayores a 0.
+                          </p>
                         )}
                       </div>
                     )}
 
-                    <div className="space-y-1.5">
-                      <Label htmlFor={`notas-${dest.id}`}>Observaciones</Label>
-                      <Input
-                        id={`notas-${dest.id}`}
-                        value={notasMedida}
-                        onChange={(e) => setNotasMedida(e.target.value)}
-                        placeholder="Ej. cliente prefiere corte holgado"
-                        className="h-11"
-                      />
-                    </div>
-
-                    <div className="flex justify-end">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                      <div className="flex-1 space-y-1">
+                        <Label
+                          htmlFor={`notas-${dest.id}`}
+                          className="text-xs text-[#4B463E] dark:text-[#B4C0CE]"
+                        >
+                          Observaciones (opcional)
+                        </Label>
+                        <Input
+                          id={`notas-${dest.id}`}
+                          value={notasMedida}
+                          onChange={(e) => setNotasMedida(e.target.value)}
+                          placeholder="Ej. cliente prefiere corte holgado"
+                          className="h-10"
+                        />
+                      </div>
                       <Button
                         type="submit"
-                        className="h-11"
+                        className="h-10 shrink-0 px-5"
                         disabled={isSavingMedida}
                       >
+                        {isSavingMedida && (
+                          <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                        )}
                         {isSavingMedida ? "Guardando..." : "Guardar medidas"}
                       </Button>
                     </div>
                   </form>
-                )}
+                  </div>
+                </div>
 
                 {dest.medidas.length === 0 ? (
                   <p className="text-xs text-muted-foreground">
