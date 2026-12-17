@@ -69,7 +69,7 @@ const DashboardPage = () => {
               Panel del taller
             </span>
           </div>
-          <h1 className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-tight tracking-tight text-[#1E1B14] dark:text-[#EDF2F7] lg:text-[34px]">
+          <h1 className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-tight tracking-tight text-[#254D70] dark:text-[#EDF2F7] lg:text-[34px]">
             Bienvenido{user?.name ? `, ${user.name}` : ""}
           </h1>
           <p className="max-w-prose text-sm text-[#4B463E] dark:text-[#B4C0CE]">
@@ -176,7 +176,7 @@ const DashboardPage = () => {
           <article className="flex h-full flex-col gap-6 rounded-2xl border border-[#CDC6BA]/60 bg-white p-6 shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)] lg:col-span-7">
             <header className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
-                <h2 className="font-['Crimson_Pro',serif] text-[26px] font-semibold leading-tight text-[#1E1B14] dark:text-[#EDF2F7]">
+                <h2 className="font-['Crimson_Pro',serif] text-[26px] font-semibold leading-tight text-[#254D70] dark:text-[#EDF2F7]">
                   Clientes recientes
                 </h2>
                 <p className="text-xs text-[#4B463E] dark:text-[#B4C0CE]">
@@ -250,7 +250,7 @@ const DashboardPage = () => {
           <article className="flex h-full flex-col gap-6 rounded-2xl border border-[#CDC6BA]/60 bg-white p-6 shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)] lg:col-span-5">
             <header className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
-                <h2 className="font-['Crimson_Pro',serif] text-[26px] font-semibold leading-tight text-[#1E1B14] dark:text-[#EDF2F7]">
+                <h2 className="font-['Crimson_Pro',serif] text-[26px] font-semibold leading-tight text-[#254D70] dark:text-[#EDF2F7]">
                   Catálogo activo
                 </h2>
                 <p className="text-xs text-[#4B463E] dark:text-[#B4C0CE]">

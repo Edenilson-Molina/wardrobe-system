@@ -253,7 +253,7 @@ const CotizacionDetallePage = () => {
             </span>
             <Badge variant="outline">{cotizacion.estado}</Badge>
           </div>
-          <h1 className="font-['Crimson_Pro',serif] text-3xl font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
+          <h1 className="font-['Crimson_Pro',serif] text-3xl font-semibold text-[#254D70] dark:text-[#EDF2F7]">
             {cotizacion.clienteNombre}
           </h1>
           <p className="text-xs text-[#4B463E] dark:text-[#B4C0CE]">

@@ -20,11 +20,11 @@ const buttonVariants = cva(
         success:
           "bg-success text-success-foreground shadow-sm hover:bg-success/90",
         outline:
-          "border border-[#CDC6BA] bg-white text-[#1E1B14] shadow-sm hover:bg-[#EFE7DB] dark:border-[#2B3B4E] dark:bg-[#162436] dark:text-[#EDF2F7] dark:hover:bg-[#1E2F45]",
+          "border border-[#CDC6BA] bg-white text-[#254D70] shadow-sm hover:bg-[#EFE7DB] dark:border-[#2B3B4E] dark:bg-[#162436] dark:text-[#EDF2F7] dark:hover:bg-[#1E2F45]",
         secondary:
-          "border border-[#CDC6BA]/70 bg-[#FBF3E6] text-[#1E1B14] shadow-sm hover:bg-[#EFE7DB] dark:border-[#2B3B4E] dark:bg-[#162436] dark:text-[#EDF2F7] dark:hover:bg-[#1E2F45]",
+          "border border-[#CDC6BA]/70 bg-[#FBF3E6] text-[#254D70] shadow-sm hover:bg-[#EFE7DB] dark:border-[#2B3B4E] dark:bg-[#162436] dark:text-[#EDF2F7] dark:hover:bg-[#1E2F45]",
         ghost:
-          "text-[#4B463E] hover:bg-[#EFE7DB] hover:text-[#1E1B14] dark:text-[#B4C0CE] dark:hover:bg-[#1E2F45] dark:hover:text-[#EDF2F7]",
+          "text-[#254D70] hover:bg-[#EFE7DB] hover:text-[#254D70] dark:text-[#B4C0CE] dark:hover:bg-[#1E2F45] dark:hover:text-[#EDF2F7]",
         link: "text-[#7C5730] underline-offset-4 hover:underline dark:text-[#EEBD8E]",
       },
       size: {

@@ -116,7 +116,7 @@ const LoginPage = () => {
       {/* Panel izquierdo: Identidad y contexto del taller */}
       <aside
         aria-label="Identidad del taller"
-        className="lg:col-span-5 bg-[#142334] text-white flex flex-col justify-between px-6 py-6 lg:px-12 lg:py-8"
+        className="lg:col-span-5 bg-brand-950 text-white flex flex-col justify-between px-6 py-6 lg:px-12 lg:py-8"
       >
         <header className="flex items-center justify-between gap-3">
           <WardrobeLogo size={52} showWordmark tone="light" />
@@ -180,7 +180,7 @@ const LoginPage = () => {
             {/* Cuerpo del formulario */}
             <div className="p-6 sm:p-8 flex flex-col gap-6">
               <div className="flex flex-col gap-2">
-                <h2 className="font-['Crimson_Pro',serif] text-[28px] leading-[34px] lg:text-[34px] lg:leading-[40px] tracking-[-0.25px] font-semibold text-[#1E1B14]">
+                <h2 className="font-['Crimson_Pro',serif] text-[28px] leading-[34px] lg:text-[34px] lg:leading-[40px] tracking-[-0.25px] font-semibold text-[#254D70]">
                   Iniciar sesión
                 </h2>
                 <p className="text-[14px] leading-[21px] text-[#4B463E]">

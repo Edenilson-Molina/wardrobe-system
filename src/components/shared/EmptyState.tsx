@@ -25,7 +25,7 @@ export const EmptyState = ({
       </div>
 
       <div className="max-w-md space-y-1">
-        <h2 className="font-['Crimson_Pro',serif] text-2xl font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
+        <h2 className="font-['Crimson_Pro',serif] text-2xl font-semibold text-[#254D70] dark:text-[#EDF2F7]">
           {title}
         </h2>
         <p className="text-sm text-[#4B463E] dark:text-[#B4C0CE]">{description}</p>

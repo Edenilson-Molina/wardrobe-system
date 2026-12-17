@@ -77,7 +77,7 @@ const PedidoDetallePage = () => {
             </span>
             <Badge variant="outline">{pedido.estado}</Badge>
           </div>
-          <h1 className="font-['Crimson_Pro',serif] text-3xl font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
+          <h1 className="font-['Crimson_Pro',serif] text-3xl font-semibold text-[#254D70] dark:text-[#EDF2F7]">
             {pedido.clienteNombre}
           </h1>
           <p className="mt-1 inline-flex items-center gap-2 text-xs text-[#4B463E] dark:text-[#B4C0CE]">
@@ -136,7 +136,7 @@ const PedidoDetallePage = () => {
       </div>
 
       <section className="space-y-4">
-        <h2 className="font-['Crimson_Pro',serif] text-2xl font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
+        <h2 className="font-['Crimson_Pro',serif] text-2xl font-semibold text-[#254D70] dark:text-[#EDF2F7]">
           Prendas y snapshots históricos ({pedido.prendas.length})
         </h2>
 

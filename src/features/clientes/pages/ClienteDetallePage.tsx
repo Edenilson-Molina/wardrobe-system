@@ -211,7 +211,7 @@ const ClienteDetallePage = () => {
             Volver a clientes
           </Link>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-['Crimson_Pro',serif] text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="font-['Crimson_Pro',serif] text-3xl font-semibold tracking-tight text-[#254D70] dark:text-[#EDF2F7] sm:text-4xl">
               {cliente.nombre}
             </h1>
             {cliente.autorizadoSinAnticipo && (

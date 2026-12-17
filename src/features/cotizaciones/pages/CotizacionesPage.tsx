@@ -3,12 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   ChevronRight,
   FileText,
-  LayoutGrid,
   Loader2,
   Plus,
   Scissors,
   Search,
-  Table2,
   Trash2,
   UserPlus,
   X,
@@ -17,6 +15,7 @@ import {
 import { z } from "zod";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
+import { ViewToggle } from "@/components/shared/ViewToggle";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -360,7 +359,7 @@ const CotizacionesPage = () => {
               Presupuestos del taller
             </span>
           </div>
-          <h1 className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-tight tracking-tight text-[#1E1B14] dark:text-[#EDF2F7] lg:text-[34px]">
+          <h1 className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-tight tracking-tight text-[#254D70] dark:text-[#EDF2F7] lg:text-[34px]">
             Cotizaciones
           </h1>
           <p className="hidden max-w-prose text-sm text-[#4B463E] dark:text-[#B4C0CE] md:block">
@@ -754,28 +753,7 @@ const CotizacionesPage = () => {
               Buscar
             </Button>
 
-            <div className="hidden items-center gap-1 rounded-[10px] border border-[#CDC6BA]/70 bg-white p-1 dark:border-[#2B3B4E] dark:bg-[#111C2B] md:inline-flex">
-              <Button
-                type="button"
-                variant={viewMode === "cards" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setViewMode("cards")}
-                aria-label="Vista en tarjetas"
-              >
-                <LayoutGrid className="h-4 w-4" />
-                Tarjetas
-              </Button>
-              <Button
-                type="button"
-                variant={viewMode === "table" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setViewMode("table")}
-                aria-label="Vista en tabla"
-              >
-                <Table2 className="h-4 w-4" />
-                Tabla
-              </Button>
-            </div>
+            <ViewToggle value={viewMode} onChange={setViewMode} />
           </form>
 
           {isLoading ? (
@@ -872,7 +850,7 @@ const CotizacionesPage = () => {
                         <p className="text-xs font-semibold uppercase tracking-[0.06em] tabular-nums text-[#7C5730] dark:text-[#EEBD8E]">
                           {cot.correlativo}
                         </p>
-                        <h2 className="truncate text-base font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
+                        <h2 className="truncate text-base font-semibold text-[#254D70] dark:text-[#EDF2F7]">
                           {cot.clienteNombre}
                         </h2>
                       </div>

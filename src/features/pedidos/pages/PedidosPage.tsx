@@ -5,16 +5,15 @@ import {
   ChevronRight,
   ClipboardList,
   Eye,
-  LayoutGrid,
   MoreVertical,
   Scissors,
   Search,
-  Table2,
 } from "lucide-react";
 
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { GarmentIcon } from "@/components/shared/GarmentIcon";
+import { ViewToggle } from "@/components/shared/ViewToggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -138,7 +137,7 @@ const PedidosPage = () => {
               Órdenes confirmadas
             </span>
           </div>
-          <h1 className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-tight tracking-tight text-[#1E1B14] dark:text-[#EDF2F7] lg:text-[34px]">
+          <h1 className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-tight tracking-tight text-[#254D70] dark:text-[#EDF2F7] lg:text-[34px]">
             Pedidos
           </h1>
           <p className="hidden max-w-prose text-sm text-[#4B463E] dark:text-[#B4C0CE] md:block">
@@ -200,28 +199,7 @@ const PedidosPage = () => {
           Buscar
         </Button>
 
-        <div className="hidden items-center gap-1 rounded-[10px] border border-[#CDC6BA]/70 bg-white p-1 dark:border-[#2B3B4E] dark:bg-[#111C2B] md:inline-flex">
-          <Button
-            type="button"
-            variant={viewMode === "cards" ? "default" : "ghost"}
-            size="sm"
-            onClick={() => setViewMode("cards")}
-            aria-label="Vista en tarjetas"
-          >
-            <LayoutGrid className="h-4 w-4" />
-            Tarjetas
-          </Button>
-          <Button
-            type="button"
-            variant={viewMode === "table" ? "default" : "ghost"}
-            size="sm"
-            onClick={() => setViewMode("table")}
-            aria-label="Vista en tabla"
-          >
-            <Table2 className="h-4 w-4" />
-            Tabla
-          </Button>
-        </div>
+        <ViewToggle value={viewMode} onChange={setViewMode} />
       </form>
 
       {isLoading ? (
@@ -336,7 +314,7 @@ const PedidosPage = () => {
                     <p className="text-xs font-semibold uppercase tracking-[0.06em] tabular-nums text-[#7C5730] dark:text-[#EEBD8E]">
                       {pedido.correlativo}
                     </p>
-                    <h2 className="truncate text-base font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
+                    <h2 className="truncate text-base font-semibold text-[#254D70] dark:text-[#EDF2F7]">
                       {pedido.clienteNombre}
                     </h2>
                   </div>

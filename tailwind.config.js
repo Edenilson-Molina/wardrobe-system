@@ -124,6 +124,9 @@ export default {
   			},
 			colorText: {
 				DEFAULT: 'var(--color-text-900)',
+			},
+			brand: {
+				950: 'var(--color-brand-950)',
 			}
   		},
 		fontFamily: {

@@ -93,7 +93,7 @@ const CatalogoPage = () => {
               Catálogo de prendas
             </span>
           </div>
-          <h1 className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-tight tracking-tight text-[#1E1B14] dark:text-[#EDF2F7] lg:text-[34px]">
+          <h1 className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-tight tracking-tight text-[#254D70] dark:text-[#EDF2F7] lg:text-[34px]">
             Catálogo de prendas y medidas
           </h1>
           <p className="max-w-prose text-sm text-[#4B463E] dark:text-[#B4C0CE]">
@@ -129,7 +129,7 @@ const CatalogoPage = () => {
                     />
                   </div>
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <h2 className="text-lg font-semibold leading-snug text-[#1E1B14] dark:text-[#EDF2F7]">
+                    <h2 className="text-lg font-semibold leading-snug text-[#254D70] dark:text-[#EDF2F7]">
                       {tipo.nombre}
                     </h2>
                     <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE]">

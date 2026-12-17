@@ -117,7 +117,7 @@ const ClientesPage = () => {
               <span className="hidden md:inline">Directorio de taller</span>
             </span>
           </div>
-          <h1 className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-tight tracking-tight text-[#1E1B14] dark:text-[#EDF2F7] lg:text-[34px]">
+          <h1 className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-tight tracking-tight text-[#254D70] dark:text-[#EDF2F7] lg:text-[34px]">
             Clientes
           </h1>
           <p className="hidden max-w-prose text-sm text-[#4B463E] dark:text-[#B4C0CE] md:block">
@@ -301,7 +301,7 @@ const ClientesPage = () => {
                       </span>
                       <div className="flex min-w-0 flex-col">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <h2 className="truncate text-base font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
+                          <h2 className="truncate text-base font-semibold text-[#254D70] dark:text-[#EDF2F7]">
                             {cliente.nombre}
                           </h2>
                           {cliente.autorizadoSinAnticipo && (
