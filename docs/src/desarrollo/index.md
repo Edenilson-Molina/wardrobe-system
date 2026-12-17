@@ -66,7 +66,7 @@ implementa el monolito modular con separación tipo Clean Architecture
 | **Fase 1** | **Fundaciones técnicas, seguridad y base móvil** | **Completada** | [fase-01.md](./fase-01.md) |
 | **Fase 2** | **Clientes, destinatarios, catálogo de prendas y medidas (`JSONB`)** | **Completada** | [fase-02.md](./fase-02.md) |
 | **Fase 3** | **Cotizaciones y conversión a pedido con correlativo y *snapshots*** | **Completada** | [fase-03.md](./fase-03.md) |
-| Fase 4 | Pagos, saldo, materiales y habilitación de producción | Pendiente | — |
+| **Fase 4** | **Pagos, saldo, materiales y habilitación de producción** | **Completada** | [fase-04.md](./fase-04.md) |
 | Fase 5 | Producción operativa por prenda, flujo fijo y sesiones de trabajo | Pendiente | — |
 | Fase 6 | Planificación semanal, capacidad y ajustes manuales | Pendiente | — |
 | Fase 7 | Entrega completa del pedido, reportes operativos y notificaciones | Pendiente | — |
