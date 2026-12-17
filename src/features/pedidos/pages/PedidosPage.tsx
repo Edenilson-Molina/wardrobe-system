@@ -47,6 +47,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { parsePrendaNombre } from "@/lib/utils";
 import {
   getPedidoByIdService,
   listPedidosService,
@@ -414,7 +415,11 @@ const PedidosPage = () => {
                 <h3 className="text-xs font-semibold uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE]">
                   Prendas ({quickPedido.prendas.length})
                 </h3>
-                {quickPedido.prendas.map((p, idx) => (
+                {quickPedido.prendas.map((p, idx) => {
+                  const { nombre, genero } = parsePrendaNombre(
+                    p.nombreTipoPrendaSnapshot
+                  );
+                  return (
                   <div
                     key={p.id}
                     className="flex items-center justify-between rounded-xl border border-[#CDC6BA]/60 px-3.5 py-2.5 dark:border-[#2B3B4E]"
@@ -426,7 +431,8 @@ const PedidosPage = () => {
                       />
                       <div>
                         <p className="text-sm font-medium">
-                          #{idx + 1} · {p.nombreTipoPrendaSnapshot}
+                          #{idx + 1} · {nombre}
+                          {genero ? ` · ${genero}` : ""}
                         </p>
                         <p className="text-xs text-[#4B463E] dark:text-[#B4C0CE]">
                           {p.nombreDestinatarioSnapshot}
@@ -437,7 +443,8 @@ const PedidosPage = () => {
                       ${p.precioTotalAcordado.toFixed(2)}
                     </span>
                   </div>
-                ))}
+                  );
+                })}
               </div>
 
               <Button asChild className="w-full">
