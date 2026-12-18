@@ -48,6 +48,12 @@ export const routes: Router[] = [
         Component: lazy(() => import("@/features/pedidos/pages/PedidoDetallePage")),
       },
       {
+        path: "/produccion",
+        Component: lazy(
+          () => import("@/features/produccion/pages/ProduccionKanbanPage")
+        ),
+      },
+      {
         path: "/template",
         Guard: PermissionGuard,
         meta: {

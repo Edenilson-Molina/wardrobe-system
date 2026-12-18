@@ -26,6 +26,7 @@ import { ObservacionesPedidoDialog } from "../components/ObservacionesPedidoDial
 import { PagosPedidoDialog } from "../components/PagosPedidoDialog";
 import { PedidoPrendaCard } from "../components/PedidoPrendaCard";
 import { PedidoResumenCard } from "../components/PedidoResumenCard";
+import { ProduccionPedidoDialog } from "@/features/produccion/components/ProduccionPedidoDialog";
 import {
   getPedidoByIdService,
   habilitarProduccionPedidoService,
@@ -112,6 +113,7 @@ const PedidoDetallePage = () => {
   const [showObsDialog, setShowObsDialog] = useState(false);
   const [showPagosDialog, setShowPagosDialog] = useState(false);
   const [showMaterialesDialog, setShowMaterialesDialog] = useState(false);
+  const [showProduccionDialog, setShowProduccionDialog] = useState(false);
   const [isHabilitando, setIsHabilitando] = useState(false);
 
   const cargarPedido = useCallback(async (silent = false) => {
@@ -220,7 +222,7 @@ const PedidoDetallePage = () => {
               {pedido.clienteNombre}
             </Link>
           </h1>
-          <p className="mt-1 inline-flex flex-wrap items-center gap-2 text-xs text-[#4B463E] dark:text-[#B4C0CE]">
+          <div className="mt-1 inline-flex flex-wrap items-center gap-2 text-xs text-[#4B463E] dark:text-[#B4C0CE]">
             <Calendar className="h-3.5 w-3.5" />
             <span>
               Fecha prometida: {new Date(pedido.fechaPrometida).toLocaleDateString()}
@@ -248,10 +250,31 @@ const PedidoDetallePage = () => {
                 </Link>
               </>
             )}
-          </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 print:hidden">
+          {(pedido.estado === "EnProduccion" ||
+            pedido.estado === "Terminado") && (
+            <>
+              <Button
+                type="button"
+                variant="default"
+                onClick={() => setShowProduccionDialog(true)}
+                className="h-10 shrink-0 gap-2"
+              >
+                <Scissors className="h-4 w-4" />
+                Producción
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="h-10 shrink-0 gap-2"
+              >
+                <Link to="/produccion">Ver en tablero</Link>
+              </Button>
+            </>
+          )}
           <Button
             type="button"
             variant="outline"
@@ -386,6 +409,15 @@ const PedidoDetallePage = () => {
         pedidoId={pedido.id}
         correlativo={pedido.correlativo}
         prendas={pedido.prendas}
+      />
+
+      <ProduccionPedidoDialog
+        open={showProduccionDialog}
+        onOpenChange={setShowProduccionDialog}
+        pedidoId={pedido.id}
+        correlativo={pedido.correlativo}
+        prendas={pedido.prendas}
+        onUpdated={() => cargarPedido(true)}
       />
     </div>
   );
