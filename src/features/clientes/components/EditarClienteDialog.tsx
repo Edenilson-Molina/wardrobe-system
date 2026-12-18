@@ -21,11 +21,19 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { getApiErrorMessage } from "@/utils/apiError";
+import { formatTelefonoMask, GENEROS_PERSONA } from "@/lib/utils";
 import { ClienteFormValues, clienteSchema } from "../schemas/cliente.schema";
 import { updateClienteService } from "../services/clientes.services";
-import { ClienteDetalle } from "../types/clientes.interface";
+import { ClienteDetalle, GeneroPersona } from "../types/clientes.interface";
 
 interface EditarClienteDialogProps {
   open: boolean;
@@ -48,6 +56,10 @@ export function EditarClienteDialog({
     mode: "onTouched",
     defaultValues: {
       nombre: cliente.nombre,
+      genero:
+        cliente.genero === "Hombre" || cliente.genero === "Mujer"
+          ? cliente.genero
+          : "",
       telefono: cliente.telefono ?? "",
       email: cliente.email ?? "",
       notas: cliente.notas ?? "",
@@ -59,6 +71,10 @@ export function EditarClienteDialog({
       setSubmitError("");
       form.reset({
         nombre: cliente.nombre,
+        genero:
+          cliente.genero === "Hombre" || cliente.genero === "Mujer"
+            ? cliente.genero
+            : "",
         telefono: cliente.telefono ?? "",
         email: cliente.email ?? "",
         notas: cliente.notas ?? "",
@@ -72,6 +88,7 @@ export function EditarClienteDialog({
       setSubmitError("");
       const { data } = await updateClienteService(cliente.id, {
         nombre: values.nombre.trim(),
+        genero: (values.genero as GeneroPersona) || null,
         telefono: values.telefono?.trim() || null,
         email: values.email?.trim() || null,
         notas: values.notas?.trim() || null,
@@ -122,19 +139,46 @@ export function EditarClienteDialog({
               </p>
             )}
 
-            <FormField
-              control={form.control}
-              name="nombre"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nombre completo *</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Ej. Carlos Mendoza" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid gap-3 sm:grid-cols-3">
+              <FormField
+                control={form.control}
+                name="nombre"
+                render={({ field }) => (
+                  <FormItem className="sm:col-span-2">
+                    <FormLabel>Nombre completo *</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Ej. Carlos Mendoza" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="genero"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Género *</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecciona" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {GENEROS_PERSONA.map((g) => (
+                          <SelectItem key={g} value={g}>
+                            {g}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField
@@ -144,7 +188,16 @@ export function EditarClienteDialog({
                   <FormItem>
                     <FormLabel>Teléfono / WhatsApp</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Ej. 7788-9900" />
+                      <Input
+                        {...field}
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={9}
+                        onChange={(e) =>
+                          field.onChange(formatTelefonoMask(e.target.value))
+                        }
+                        placeholder="Ej. 7788-9900"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

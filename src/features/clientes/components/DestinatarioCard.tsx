@@ -2,6 +2,7 @@ import { FormEvent, useState } from "react";
 import { Loader2, MapPin, Ruler } from "lucide-react";
 
 import { GarmentIcon } from "@/components/shared/GarmentIcon";
+import { GeneroIcon } from "@/components/shared/GeneroIcon";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { TipoPrendaResponse } from "@/features/catalogo/types/catalogo.interface";
-import { formatMedidaLabel } from "@/lib/utils";
+import { filtrarPrendasPorGenero, formatMedidaLabel } from "@/lib/utils";
 import { registrarMedidaService } from "../services/clientes.services";
 import {
   DestinatarioDetalle,
@@ -46,8 +47,12 @@ export function DestinatarioCard({
   onMedidaRegistrada,
   onError,
 }: DestinatarioCardProps) {
+  const prendasDisponibles = filtrarPrendasPorGenero(
+    tiposPrenda,
+    destinatario.genero
+  );
   const [selectedTipoId, setSelectedTipoId] = useState(
-    tiposPrenda[0]?.id ?? ""
+    prendasDisponibles[0]?.id ?? ""
   );
   const [valoresMedidas, setValoresMedidas] = useState<Record<string, string>>(
     {}
@@ -60,7 +65,8 @@ export function DestinatarioCard({
   const [isSavingMedida, setIsSavingMedida] = useState(false);
 
   const tipoSeleccionado =
-    tiposPrenda.find((t) => t.id === selectedTipoId) ?? tiposPrenda[0];
+    prendasDisponibles.find((t) => t.id === selectedTipoId) ??
+    prendasDisponibles[0];
 
   const prefillMedidas = (tipoId: string) => {
     setMedidasErrors({});
@@ -155,7 +161,15 @@ export function DestinatarioCard({
     <Card className="border-border/80">
       <CardHeader className="flex flex-row items-center justify-between gap-3">
         <div>
-          <CardTitle className="text-base">{destinatario.nombre}</CardTitle>
+          <CardTitle className="flex items-center gap-1.5 text-base">
+            <span>{destinatario.nombre}</span>
+            {destinatario.genero && (
+              <GeneroIcon
+                genero={destinatario.genero}
+                className="h-4 w-4 text-[#7C5730] dark:text-[#EEBD8E]"
+              />
+            )}
+          </CardTitle>
           {destinatario.relacion && (
             <CardDescription>{destinatario.relacion}</CardDescription>
           )}
@@ -193,9 +207,9 @@ export function DestinatarioCard({
                   <Label className="block text-xs uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE]">
                     Prenda
                   </Label>
-                  {tiposPrenda.length <= 4 ? (
+                  {prendasDisponibles.length <= 4 ? (
                     <div className="flex flex-wrap gap-1.5">
-                      {tiposPrenda.map((t) => {
+                      {prendasDisponibles.map((t) => {
                         const active = t.id === tipoSeleccionado?.id;
                         return (
                           <Button
@@ -230,7 +244,7 @@ export function DestinatarioCard({
                         <SelectValue placeholder="Selecciona una prenda" />
                       </SelectTrigger>
                       <SelectContent>
-                        {tiposPrenda.map((t) => (
+                        {prendasDisponibles.map((t) => (
                           <SelectItem key={t.id} value={t.id}>
                             {t.nombre} · {t.genero}
                           </SelectItem>

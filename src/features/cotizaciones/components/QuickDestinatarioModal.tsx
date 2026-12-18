@@ -30,12 +30,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { addDestinatarioService } from "@/features/clientes/services/clientes.services";
-import { DestinatarioDetalle } from "@/features/clientes/types/clientes.interface";
-import { RELACIONES_DESTINATARIO } from "@/lib/utils";
+import {
+  DestinatarioDetalle,
+  GeneroPersona,
+} from "@/features/clientes/types/clientes.interface";
+import { GENEROS_PERSONA, RELACIONES_DESTINATARIO } from "@/lib/utils";
 import { getApiErrorMessage } from "@/utils/apiError";
 
 const quickDestSchema = z.object({
   nombre: z.string().trim().min(1, "Ingresa el nombre del destinatario."),
+  genero: z
+    .string()
+    .refine(
+      (val) => Boolean(val === "Hombre" || val === "Mujer"),
+      "Selecciona el género."
+    ),
   relacion: z.string().optional(),
 });
 
@@ -59,12 +68,12 @@ export function QuickDestinatarioModal({
   const form = useForm<QuickDestValues>({
     resolver: zodResolver(quickDestSchema),
     mode: "onTouched",
-    defaultValues: { nombre: "", relacion: "" },
+    defaultValues: { nombre: "", genero: "", relacion: "" },
   });
 
   useEffect(() => {
     if (open) {
-      form.reset({ nombre: "", relacion: "" });
+      form.reset({ nombre: "", genero: "", relacion: "" });
     }
   }, [open, form]);
 
@@ -73,6 +82,7 @@ export function QuickDestinatarioModal({
       setIsCreating(true);
       const { data } = await addDestinatarioService(clienteId, {
         nombre: values.nombre.trim(),
+        genero: (values.genero as GeneroPersona) || null,
         relacion: values.relacion?.trim() || null,
       });
       onCreated(data);
@@ -123,30 +133,57 @@ export function QuickDestinatarioModal({
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="relacion"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Relación (opcional)</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger className="h-11 rounded-[10px]">
-                        <SelectValue placeholder="Selecciona una relación" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {RELACIONES_DESTINATARIO.map((rel) => (
-                        <SelectItem key={rel} value={rel}>
-                          {rel}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="genero"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Género *</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="h-11 rounded-[10px]">
+                          <SelectValue placeholder="Selecciona género" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {GENEROS_PERSONA.map((g) => (
+                          <SelectItem key={g} value={g}>
+                            {g}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="relacion"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Relación (opcional)</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="h-11 rounded-[10px]">
+                          <SelectValue placeholder="Selecciona una relación" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {RELACIONES_DESTINATARIO.map((rel) => (
+                          <SelectItem key={rel} value={rel}>
+                            {rel}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <DialogFooter>
               <Button

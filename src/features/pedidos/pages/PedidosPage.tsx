@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Calendar,
   ChevronRight,
@@ -72,8 +72,11 @@ const ESTADO_PEDIDO_BADGE: Record<EstadoPedido, string> = {
 };
 
 const PedidosPage = () => {
+  const [searchParams] = useSearchParams();
+  const initialQuery = searchParams.get("q") ?? "";
+
   const [pedidos, setPedidos] = useState<PedidoResumenResponse[]>([]);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [estadoFiltro, setEstadoFiltro] = useState<EstadoPedido | "ALL">("ALL");
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [isLoading, setIsLoading] = useState(true);
@@ -103,9 +106,11 @@ const PedidosPage = () => {
   };
 
   useEffect(() => {
-    void cargarPedidos();
+    const qParam = searchParams.get("q") ?? "";
+    setQuery(qParam);
+    void cargarPedidos(qParam || undefined, estadoFiltro);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [searchParams]);
 
   const abrirVistaRapida = async (id: string) => {
     try {
@@ -146,9 +151,17 @@ const PedidosPage = () => {
           </p>
         </div>
 
-        <Button asChild variant="outline" className="h-11 shrink-0">
-          <Link to="/cotizaciones">Ir a cotizaciones</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" className="h-11 shrink-0 gap-2">
+            <Link to="/produccion">
+              <Scissors className="h-4 w-4" />
+              Tablero de taller
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="h-11 shrink-0">
+            <Link to="/cotizaciones">Ir a cotizaciones</Link>
+          </Button>
+        </div>
       </section>
 
       <ErrorBanner message={errorMessage} onDismiss={() => setErrorMessage("")} />

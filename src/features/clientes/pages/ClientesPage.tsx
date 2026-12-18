@@ -16,6 +16,8 @@ import {
 
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
+import { GeneroIcon } from "@/components/shared/GeneroIcon";
+import { formatTelefonoMask, GENEROS_PERSONA } from "@/lib/utils";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,14 +38,25 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { getTiposPrendaService } from "@/features/catalogo/services/catalogo.services";
+import { TipoPrendaResponse } from "@/features/catalogo/types/catalogo.interface";
+import { MedidasInicialesSection } from "../components/MedidasInicialesSection";
+import {
   ClienteFormValues,
   clienteSchema,
 } from "../schemas/cliente.schema";
 import {
   createClienteService,
+  registrarMedidaService,
   searchClientesService,
 } from "../services/clientes.services";
-import { ClienteResumen } from "../types/clientes.interface";
+import { ClienteResumen, GeneroPersona } from "../types/clientes.interface";
 
 const getInitials = (name: string) => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -63,11 +76,25 @@ const ClientesPage = () => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
+  const [showMedidasIniciales, setShowMedidasIniciales] = useState(false);
+  const [tiposPrenda, setTiposPrenda] = useState<TipoPrendaResponse[]>([]);
+  const [isLoadingTipos, setIsLoadingTipos] = useState(false);
+  const [selectedTipoId, setSelectedTipoId] = useState("");
+  const [lugarToma, setLugarToma] = useState<"Taller" | "Domicilio">("Taller");
+  const [valoresMedidas, setValoresMedidas] = useState<Record<string, string>>(
+    {}
+  );
+  const [medidasErrors, setMedidasErrors] = useState<Record<string, boolean>>(
+    {}
+  );
+  const [notasMedida, setNotasMedida] = useState("");
+
   const createForm = useForm<ClienteFormValues>({
     resolver: zodResolver(clienteSchema),
     mode: "onTouched",
     defaultValues: {
       nombre: "",
+      genero: "",
       telefono: "",
       email: "",
       notas: "",
@@ -97,16 +124,73 @@ const ClientesPage = () => {
     void buscarClientes(query.trim() || undefined);
   };
 
+  const toggleMedidasIniciales = async () => {
+    const next = !showMedidasIniciales;
+    setShowMedidasIniciales(next);
+    setMedidasErrors({});
+    if (next && tiposPrenda.length === 0) {
+      try {
+        setIsLoadingTipos(true);
+        const { data } = await getTiposPrendaService();
+        setTiposPrenda(data);
+        if (data.length > 0) {
+          setSelectedTipoId((prev) => prev || data[0].id);
+        }
+      } catch (error) {
+        console.error("Error cargando catálogo de prendas:", error);
+        setErrorMessage("No fue posible cargar las prendas para tomar medidas.");
+      } finally {
+        setIsLoadingTipos(false);
+      }
+    }
+  };
+
   const onCreateSubmit = async (values: ClienteFormValues) => {
+    const tipoSeleccionado =
+      tiposPrenda.find((t) => t.id === selectedTipoId) ?? tiposPrenda[0];
+    let valoresNumericos: Record<string, number> | null = null;
+
+    if (showMedidasIniciales && tipoSeleccionado?.esquemaActivo) {
+      const nextErrors: Record<string, boolean> = {};
+      const parsedValores: Record<string, number> = {};
+      for (const campo of tipoSeleccionado.esquemaActivo.camposRequeridos) {
+        const raw = (valoresMedidas[campo] ?? "").trim();
+        const numero = Number(raw);
+        if (!raw || Number.isNaN(numero) || numero <= 0) {
+          nextErrors[campo] = true;
+        } else {
+          parsedValores[campo] = numero;
+        }
+      }
+      if (Object.keys(nextErrors).length > 0) {
+        setMedidasErrors(nextErrors);
+        return;
+      }
+      setMedidasErrors({});
+      valoresNumericos = parsedValores;
+    }
+
     try {
       setIsCreating(true);
       setErrorMessage("");
       const { data } = await createClienteService({
         nombre: values.nombre.trim(),
+        genero: (values.genero as GeneroPersona) || null,
         telefono: values.telefono?.trim() || null,
         email: values.email?.trim() || null,
         notas: values.notas?.trim() || null,
       });
+
+      const titularId = data.destinatarios[0]?.id;
+      if (valoresNumericos && tipoSeleccionado && titularId) {
+        await registrarMedidaService(data.id, titularId, {
+          tipoPrendaId: tipoSeleccionado.id,
+          valores: valoresNumericos,
+          lugarToma,
+          notas: notasMedida.trim() || null,
+        });
+      }
+
       navigate(`/clientes/${data.id}`);
     } catch (error) {
       console.error("Error creando cliente:", error);
@@ -168,7 +252,8 @@ const ClientesPage = () => {
               Registrar cliente
             </CardTitle>
             <CardDescription className="text-[#4B463E] dark:text-[#B4C0CE]">
-              Después podrás agregar destinatarios y capturar sus medidas.
+              El cliente se registrará automáticamente como titular para tomar
+              medidas o cotizar.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -182,7 +267,7 @@ const ClientesPage = () => {
                   control={createForm.control}
                   name="nombre"
                   render={({ field }) => (
-                    <FormItem className="sm:col-span-2">
+                    <FormItem>
                       <FormLabel>Nombre completo *</FormLabel>
                       <FormControl>
                         <Input
@@ -198,6 +283,39 @@ const ClientesPage = () => {
 
                 <FormField
                   control={createForm.control}
+                  name="genero"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Género *</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          setSelectedTipoId("");
+                          setValoresMedidas({});
+                          setMedidasErrors({});
+                        }}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="h-11 rounded-[10px] border-[#CDC6BA] bg-white dark:border-[#2B3B4E] dark:bg-[#162436]">
+                            <SelectValue placeholder="Selecciona género" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {GENEROS_PERSONA.map((g) => (
+                            <SelectItem key={g} value={g}>
+                              {g}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={createForm.control}
                   name="telefono"
                   render={({ field }) => (
                     <FormItem>
@@ -205,6 +323,12 @@ const ClientesPage = () => {
                       <FormControl>
                         <Input
                           {...field}
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={9}
+                          onChange={(e) =>
+                            field.onChange(formatTelefonoMask(e.target.value))
+                          }
                           placeholder="Ej. 7788-9900"
                           className="h-11 rounded-[10px] border-[#CDC6BA] bg-white dark:border-[#2B3B4E] dark:bg-[#162436]"
                         />
@@ -250,6 +374,43 @@ const ClientesPage = () => {
                     </FormItem>
                   )}
                 />
+
+                {(createForm.watch("genero") === "Hombre" ||
+                  createForm.watch("genero") === "Mujer") && (
+                  <MedidasInicialesSection
+                    enabled={showMedidasIniciales}
+                    onToggle={() => void toggleMedidasIniciales()}
+                    isLoadingTipos={isLoadingTipos}
+                    tiposPrenda={tiposPrenda}
+                    genero={createForm.watch("genero")}
+                    selectedTipoId={selectedTipoId}
+                    onSelectTipoId={(id) => {
+                      setSelectedTipoId(id);
+                      setValoresMedidas({});
+                      setMedidasErrors({});
+                    }}
+                    lugarToma={lugarToma}
+                    onChangeLugarToma={setLugarToma}
+                    valoresMedidas={valoresMedidas}
+                    onChangeValor={(campo, val) => {
+                      setValoresMedidas((prev) => ({ ...prev, [campo]: val }));
+                      if (medidasErrors[campo]) {
+                        setMedidasErrors((prev) => {
+                          const next = { ...prev };
+                          delete next[campo];
+                          return next;
+                        });
+                      }
+                    }}
+                    onClearValores={() => {
+                      setValoresMedidas({});
+                      setMedidasErrors({});
+                    }}
+                    medidasErrors={medidasErrors}
+                    notasMedida={notasMedida}
+                    onChangeNotasMedida={setNotasMedida}
+                  />
+                )}
 
                 <div className="flex justify-end sm:col-span-2">
                   <Button
@@ -351,6 +512,12 @@ const ClientesPage = () => {
                           <h2 className="truncate text-base font-semibold text-[#254D70] dark:text-[#EDF2F7]">
                             {cliente.nombre}
                           </h2>
+                          {cliente.genero && (
+                            <GeneroIcon
+                              genero={cliente.genero}
+                              className="h-3.5 w-3.5 shrink-0 text-[#7C5730] dark:text-[#EEBD8E]"
+                            />
+                          )}
                           {cliente.autorizadoSinAnticipo && (
                             <Badge
                               variant="outline"

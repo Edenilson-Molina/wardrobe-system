@@ -10,9 +10,12 @@ export interface MedidaDestinatario {
   notas?: string | null;
 }
 
+export type GeneroPersona = "Hombre" | "Mujer" | "Unisex";
+
 export interface DestinatarioDetalle {
   id: string;
   nombre: string;
+  genero?: GeneroPersona | null;
   relacion?: string | null;
   notas?: string | null;
   medidas: MedidaDestinatario[];
@@ -21,6 +24,7 @@ export interface DestinatarioDetalle {
 export interface ClienteResumen {
   id: string;
   nombre: string;
+  genero?: GeneroPersona | null;
   telefono?: string | null;
   email?: string | null;
   autorizadoSinAnticipo: boolean;
@@ -30,6 +34,7 @@ export interface ClienteResumen {
 export interface ClienteDetalle {
   id: string;
   nombre: string;
+  genero?: GeneroPersona | null;
   telefono?: string | null;
   email?: string | null;
   notas?: string | null;
@@ -39,6 +44,7 @@ export interface ClienteDetalle {
 
 export interface CrearClienteRequest {
   nombre: string;
+  genero?: GeneroPersona | null;
   telefono?: string | null;
   email?: string | null;
   notas?: string | null;
@@ -46,6 +52,7 @@ export interface CrearClienteRequest {
 
 export interface ActualizarClienteRequest {
   nombre: string;
+  genero?: GeneroPersona | null;
   telefono?: string | null;
   email?: string | null;
   notas?: string | null;
@@ -53,6 +60,7 @@ export interface ActualizarClienteRequest {
 
 export interface CrearDestinatarioRequest {
   nombre: string;
+  genero?: GeneroPersona | null;
   relacion?: string | null;
   notas?: string | null;
 }

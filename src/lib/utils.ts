@@ -34,3 +34,30 @@ export const RELACIONES_DESTINATARIO = [
   "Familiar",
   "Otro",
 ] as const;
+
+/**
+ * Aplica máscara 0000-0000 (8 dígitos) para teléfonos y WhatsApp.
+ */
+export function formatTelefonoMask(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 4) return digits;
+  return `${digits.slice(0, 4)}-${digits.slice(4)}`;
+}
+
+export const GENEROS_PERSONA = ["Hombre", "Mujer"] as const;
+
+/**
+ * Filtra tipos de prenda según el género del cliente/destinatario (incluyendo Unisex).
+ * Si no hay género definido, retorna todas las prendas.
+ */
+export function filtrarPrendasPorGenero<T extends { genero?: string | null }>(
+  tiposPrenda: T[],
+  genero?: string | null
+): T[] {
+  const normalized = genero?.trim().toLowerCase();
+  if (!normalized || normalized === "unisex") return tiposPrenda;
+  return tiposPrenda.filter((t) => {
+    const tg = t.genero?.trim().toLowerCase();
+    return tg === normalized || tg === "unisex";
+  });
+}

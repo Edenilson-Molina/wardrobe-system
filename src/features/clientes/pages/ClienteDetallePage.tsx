@@ -5,6 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import {
   ArrowLeft,
+  ClipboardList,
+  FileText,
   Loader2,
   Pencil,
   Plus,
@@ -36,10 +38,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { GeneroIcon } from "@/components/shared/GeneroIcon";
 import { PERMISSIONS } from "@/constants/permissions";
 import { getTiposPrendaService } from "@/features/catalogo/services/catalogo.services";
 import { TipoPrendaResponse } from "@/features/catalogo/types/catalogo.interface";
-import { RELACIONES_DESTINATARIO } from "@/lib/utils";
+import { GENEROS_PERSONA, RELACIONES_DESTINATARIO } from "@/lib/utils";
 import { useSessionStore } from "@/store/session.store";
 import { AnticipoPermissionDialog } from "../components/AnticipoPermissionDialog";
 import { DestinatarioCard } from "../components/DestinatarioCard";
@@ -49,10 +52,16 @@ import {
   autorizarSinAnticipoService,
   getClienteByIdService,
 } from "../services/clientes.services";
-import { ClienteDetalle } from "../types/clientes.interface";
+import { ClienteDetalle, GeneroPersona } from "../types/clientes.interface";
 
 const destinatarioSchema = z.object({
   nombre: z.string().trim().min(1, "El nombre del destinatario es obligatorio."),
+  genero: z
+    .string()
+    .refine(
+      (val) => Boolean(val === "Hombre" || val === "Mujer"),
+      "Selecciona el género."
+    ),
   relacion: z.string().optional(),
 });
 
@@ -75,7 +84,7 @@ const ClienteDetallePage = () => {
   const destForm = useForm<DestinatarioFormValues>({
     resolver: zodResolver(destinatarioSchema),
     mode: "onTouched",
-    defaultValues: { nombre: "", relacion: "" },
+    defaultValues: { nombre: "", genero: "", relacion: "" },
   });
 
   const [activeDestId, setActiveDestId] = useState<string | null>(null);
@@ -130,13 +139,14 @@ const ClienteDetallePage = () => {
       setErrorMessage("");
       const { data } = await addDestinatarioService(cliente.id, {
         nombre: values.nombre.trim(),
+        genero: (values.genero as GeneroPersona) || null,
         relacion: values.relacion?.trim() || null,
       });
       setCliente({
         ...cliente,
         destinatarios: [...cliente.destinatarios, data],
       });
-      destForm.reset({ nombre: "", relacion: "" });
+      destForm.reset({ nombre: "", genero: "", relacion: "" });
       setActiveDestId(data.id);
     } catch (error) {
       console.error("Error agregando destinatario:", error);
@@ -180,6 +190,12 @@ const ClienteDetallePage = () => {
             Volver a clientes
           </Link>
           <div className="flex flex-wrap items-center gap-2">
+            {cliente.genero && (
+              <GeneroIcon
+                genero={cliente.genero}
+                className="h-6 w-6 text-[#7C5730] dark:text-[#EEBD8E]"
+              />
+            )}
             <h1 className="font-['Crimson_Pro',serif] text-3xl font-semibold tracking-tight text-[#254D70] dark:text-[#EDF2F7] sm:text-4xl">
               {cliente.nombre}
             </h1>
@@ -197,6 +213,18 @@ const ClienteDetallePage = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button asChild className="h-9 gap-2 bg-[#142334] text-white hover:bg-[#1E3148] dark:bg-[#264363] dark:hover:bg-[#273A54]">
+            <Link to={`/cotizaciones?clienteId=${cliente.id}&nuevo=1`}>
+              <FileText className="h-3.5 w-3.5" />
+              Nueva cotización
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="h-9 gap-2">
+            <Link to={`/pedidos?q=${encodeURIComponent(cliente.nombre)}`}>
+              <ClipboardList className="h-3.5 w-3.5" />
+              Ver pedidos
+            </Link>
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -247,7 +275,7 @@ const ClienteDetallePage = () => {
             <form
               onSubmit={destForm.handleSubmit(onAddDestinatario)}
               noValidate
-              className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-start"
+              className="grid gap-3 sm:grid-cols-[1.2fr_0.8fr_0.9fr_auto] sm:items-start"
             >
               <FormField
                 control={destForm.control}
@@ -261,6 +289,29 @@ const ClienteDetallePage = () => {
                         className="h-11"
                       />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={destForm.control}
+                name="genero"
+                render={({ field }) => (
+                  <FormItem className="space-y-1">
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="h-11">
+                          <SelectValue placeholder="Género *" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {GENEROS_PERSONA.map((g) => (
+                          <SelectItem key={g} value={g}>
+                            {g}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}

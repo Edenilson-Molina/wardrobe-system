@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Loader2,
   Plus,
@@ -13,6 +13,7 @@ import {
 import { z } from "zod";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { ViewToggle } from "@/components/shared/ViewToggle";
+import { filtrarPrendasPorGenero } from "@/lib/utils";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -75,6 +76,7 @@ const cotizacionSchema = z.object({
 
 const CotizacionesPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [cotizaciones, setCotizaciones] = useState<CotizacionResumenResponse[]>([]);
   const [query, setQuery] = useState("");
@@ -119,6 +121,61 @@ const CotizacionesPage = () => {
     void cargarCotizaciones();
   }, []);
 
+  useEffect(() => {
+    const preselectedClienteId = searchParams.get("clienteId");
+    const shouldOpenNew = searchParams.get("nuevo") === "1";
+    if (!preselectedClienteId && !shouldOpenNew) return;
+
+    const prepararFormularioDesdeCliente = async () => {
+      setShowForm(true);
+      try {
+        const [clientesRes, tiposRes] = await Promise.all([
+          clientes.length === 0
+            ? searchClientesService()
+            : Promise.resolve({ data: clientes }),
+          tiposPrenda.length === 0
+            ? getTiposPrendaService()
+            : Promise.resolve({ data: tiposPrenda }),
+        ]);
+
+        if (clientes.length === 0) setClientes(clientesRes.data);
+        if (tiposPrenda.length === 0) setTiposPrenda(tiposRes.data);
+
+        if (preselectedClienteId) {
+          setClienteId(preselectedClienteId);
+          const { data } = await getClienteByIdService(preselectedClienteId);
+          setDestinatarios(data.destinatarios);
+          if (data.destinatarios.length > 0 && tiposRes.data.length > 0) {
+            const firstDest = data.destinatarios[0];
+            const firstPrenda =
+              filtrarPrendasPorGenero(tiposRes.data, firstDest.genero)[0] ??
+              tiposRes.data[0];
+            setLineas([
+              {
+                key: crypto.randomUUID(),
+                destinatarioId: firstDest.id,
+                tipoPrendaId: firstPrenda.id,
+                cantidad: 1,
+                tipoAjuste: "Ninguno",
+                valorAjuste: 0,
+                complejidad: "Basica",
+                telaPorCliente: false,
+                costoMaterialesReal: 0,
+                notas: "",
+              },
+            ]);
+          }
+        }
+      } catch (error) {
+        console.error("Error preparando cotización para cliente:", error);
+        setErrorMessage("No fue posible preseleccionar el cliente.");
+      }
+    };
+
+    void prepararFormularioDesdeCliente();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
   const abrirFormulario = async () => {
     const next = !showForm;
     setShowForm(next);
@@ -147,11 +204,15 @@ const CotizacionesPage = () => {
       const { data } = await getClienteByIdService(id);
       setDestinatarios(data.destinatarios);
       if (data.destinatarios.length > 0 && tiposPrenda.length > 0) {
+        const firstDest = data.destinatarios[0];
+        const firstPrenda =
+          filtrarPrendasPorGenero(tiposPrenda, firstDest.genero)[0] ??
+          tiposPrenda[0];
         setLineas([
           {
             key: crypto.randomUUID(),
-            destinatarioId: data.destinatarios[0].id,
-            tipoPrendaId: tiposPrenda[0].id,
+            destinatarioId: firstDest.id,
+            tipoPrendaId: firstPrenda.id,
             cantidad: 1,
             tipoAjuste: "Ninguno",
             valorAjuste: 0,
@@ -170,12 +231,16 @@ const CotizacionesPage = () => {
 
   const agregarLinea = () => {
     if (destinatarios.length === 0 || tiposPrenda.length === 0) return;
+    const firstDest = destinatarios[0];
+    const firstPrenda =
+      filtrarPrendasPorGenero(tiposPrenda, firstDest.genero)[0] ??
+      tiposPrenda[0];
     setLineas((prev) => [
       ...prev,
       {
         key: crypto.randomUUID(),
-        destinatarioId: destinatarios[0].id,
-        tipoPrendaId: tiposPrenda[0].id,
+        destinatarioId: firstDest.id,
+        tipoPrendaId: firstPrenda.id,
         cantidad: 1,
         tipoAjuste: "Ninguno",
         valorAjuste: 0,
@@ -401,28 +466,57 @@ const CotizacionesPage = () => {
                     </Button>
                   </div>
 
-                  {lineas.map((linea, idx) => (
+                  {lineas.map((linea, idx) => {
+                    const destLinea = destinatarios.find(
+                      (d) => d.id === linea.destinatarioId
+                    );
+                    const prendasLinea = filtrarPrendasPorGenero(
+                      tiposPrenda,
+                      destLinea?.genero
+                    );
+                    return (
                     <div
                       key={linea.key}
                       className="grid gap-3 rounded-xl border border-[#CDC6BA]/70 bg-[#FBF3E6]/60 p-4 dark:border-[#2B3B4E] dark:bg-[#162436]/60 sm:grid-cols-6"
                     >
-                      <div className="sm:col-span-2 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
+                      <div className="sm:col-span-2 space-y-1.5">
+                        <div className="flex h-6 items-center justify-between gap-2">
                           <Label>Destinatario #{idx + 1}</Label>
-                          <button
+                          <Button
                             type="button"
+                            variant="ghost"
+                            size="sm"
                             onClick={() => abrirNuevoDestinatario(linea.key)}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[#7C5730] hover:underline dark:text-[#EEBD8E]"
+                            className="h-6 gap-1 px-1.5 text-xs font-medium text-[#7C5730] hover:bg-transparent hover:underline dark:text-[#EEBD8E]"
                           >
                             <UserPlus className="h-3.5 w-3.5" />
                             Nuevo
-                          </button>
+                          </Button>
                         </div>
                         <Select
                           value={linea.destinatarioId}
-                          onValueChange={(value) =>
-                            actualizarLinea(linea.key, "destinatarioId", value)
-                          }
+                          onValueChange={(value) => {
+                            actualizarLinea(linea.key, "destinatarioId", value);
+                            const nuevoDest = destinatarios.find(
+                              (d) => d.id === value
+                            );
+                            const compatibles = filtrarPrendasPorGenero(
+                              tiposPrenda,
+                              nuevoDest?.genero
+                            );
+                            if (
+                              compatibles.length > 0 &&
+                              !compatibles.some(
+                                (p) => p.id === linea.tipoPrendaId
+                              )
+                            ) {
+                              actualizarLinea(
+                                linea.key,
+                                "tipoPrendaId",
+                                compatibles[0].id
+                              );
+                            }
+                          }}
                         >
                           <SelectTrigger className="h-10">
                             <SelectValue />
@@ -437,8 +531,10 @@ const CotizacionesPage = () => {
                         </Select>
                       </div>
 
-                      <div className="sm:col-span-2 space-y-1">
-                        <Label>Prenda</Label>
+                      <div className="sm:col-span-2 space-y-1.5">
+                        <div className="flex h-6 items-center">
+                          <Label>Prenda</Label>
+                        </div>
                         <Select
                           value={linea.tipoPrendaId}
                           onValueChange={(value) =>
@@ -449,7 +545,7 @@ const CotizacionesPage = () => {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {tiposPrenda.map((t) => (
+                            {prendasLinea.map((t) => (
                               <SelectItem key={t.id} value={t.id}>
                                 {t.nombre} · {t.genero} (${t.precioBase.toFixed(2)})
                               </SelectItem>
@@ -458,8 +554,10 @@ const CotizacionesPage = () => {
                         </Select>
                       </div>
 
-                      <div className="space-y-1">
-                        <Label>Cantidad</Label>
+                      <div className="space-y-1.5">
+                        <div className="flex h-6 items-center">
+                          <Label>Cantidad</Label>
+                        </div>
                         <Input
                           type="number"
                           min={1}
@@ -476,8 +574,10 @@ const CotizacionesPage = () => {
                         />
                       </div>
 
-                      <div className="space-y-1">
-                        <Label>Complejidad</Label>
+                      <div className="space-y-1.5">
+                        <div className="flex h-6 items-center">
+                          <Label>Complejidad</Label>
+                        </div>
                         <Select
                           value={linea.complejidad}
                           onValueChange={(value) =>
@@ -589,7 +689,8 @@ const CotizacionesPage = () => {
                         )}
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
 

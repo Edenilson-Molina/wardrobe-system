@@ -2,10 +2,19 @@ import { z } from "zod";
 
 export const clienteSchema = z.object({
   nombre: z.string().trim().min(1, "El nombre del cliente es obligatorio."),
+  genero: z
+    .string()
+    .refine(
+      (val) => Boolean(val === "Hombre" || val === "Mujer"),
+      "Selecciona el género."
+    ),
   telefono: z
     .string()
     .trim()
-    .max(30, "Máximo 30 caracteres.")
+    .refine(
+      (val) => val === "" || /^\d{4}-\d{4}$/.test(val),
+      "Ingresa un teléfono válido de 8 dígitos (ej. 7788-9900)."
+    )
     .optional()
     .or(z.literal("")),
   email: z
