@@ -46,28 +46,28 @@ export const AppNavbar = () => {
       {/* Cabecera móvil compartida */}
       <nav
         aria-label="Barra superior móvil"
-        className="flex h-16 items-center justify-between gap-3 px-4 md:hidden"
+        className="flex h-16 items-center justify-between gap-2 px-3 md:hidden"
       >
-        <div className="flex min-w-0 items-center gap-2.5">
-          <WardrobeLogo size={36} tone="light" />
+        <div className="flex min-w-0 items-center gap-2">
+          <WardrobeLogo size={32} tone="light" />
           <div className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate text-sm font-semibold uppercase tracking-[0.08em] text-white">
+            <span className="truncate text-sm font-semibold uppercase tracking-[0.06em] text-white">
               Atelier Elmer
             </span>
-            <span className="truncate text-[10px] font-medium uppercase tracking-[0.08em] text-[#EAF1FF]/75 dark:text-[#D4E4FB]/70">
+            <span className="truncate text-[10px] font-medium uppercase tracking-[0.06em] text-[#EAF1FF]/75 dark:text-[#D4E4FB]/70">
               Gestión de taller
             </span>
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
             aria-label="Búsqueda rápida"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#EAF1FF] transition-all hover:bg-[#1E3148] hover:text-white active:scale-95 dark:hover:bg-[#162436]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#EAF1FF] transition-all hover:bg-[#1E3148] hover:text-white active:scale-95 dark:hover:bg-[#162436]"
           >
-            <Search className="h-5 w-5" />
+            <Search className="h-4 w-4" />
           </button>
           <ModeToggle />
           <span
@@ -81,12 +81,12 @@ export const AppNavbar = () => {
             onClick={handleMobileLogout}
             disabled={isLoggingOut}
             aria-label="Cerrar sesión"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#EAF1FF] transition-all hover:bg-[#1E3148] hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50 dark:hover:bg-[#162436]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#EAF1FF] transition-all hover:bg-[#1E3148] hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-50 dark:hover:bg-[#162436]"
           >
             {isLoggingOut ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <LogOut className="h-5 w-5" />
+              <LogOut className="h-4 w-4" />
             )}
           </button>
         </div>
@@ -95,7 +95,7 @@ export const AppNavbar = () => {
       {/* Cabecera escritorio */}
       <nav
         aria-label="Barra superior"
-        className="mx-auto hidden h-16 max-w-7xl items-center justify-between px-4 sm:px-6 md:flex lg:px-8"
+        className="mx-auto hidden h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 md:flex lg:px-8"
       >
         <div className="flex min-w-0 items-center gap-3">
           <SidebarTrigger className="rounded-lg text-[#4B463E] hover:bg-[#EFE7DB] dark:text-[#B4C0CE] dark:hover:bg-[#1E2F45]" />

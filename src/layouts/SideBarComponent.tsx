@@ -27,6 +27,7 @@ import {
   Loader2,
   type LucideIcon,
   Ruler,
+  Scissors,
   Users,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -54,6 +55,11 @@ const menuItems: Array<{ seccion: string; data: SidebarNavItem[] }> = [
         title: "Inicio",
         url: "/",
         icon: Box,
+      },
+      {
+        title: "Producción",
+        url: "/produccion",
+        icon: Scissors,
       },
     ],
   },

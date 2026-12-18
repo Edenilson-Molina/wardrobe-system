@@ -1,5 +1,5 @@
 import { PropsWithChildren } from "react";
-import { Box, ClipboardList, FileText, Ruler, Users } from "lucide-react";
+import { Box, ClipboardList, FileText, Scissors, Users } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -12,7 +12,7 @@ const MOBILE_TABS = [
   { label: "Clientes", url: "/clientes", icon: Users },
   { label: "Cotiz.", url: "/cotizaciones", icon: FileText },
   { label: "Pedidos", url: "/pedidos", icon: ClipboardList },
-  { label: "Catálogo", url: "/catalogo", icon: Ruler },
+  { label: "Taller", url: "/produccion", icon: Scissors },
 ];
 
 const MainLayout = ({ children }: PropsWithChildren) => {
@@ -22,7 +22,7 @@ const MainLayout = ({ children }: PropsWithChildren) => {
   return (
     <SidebarProvider open={openSideBar} onOpenChange={setOpenSideBar}>
       <AppSidebar />
-      <SidebarInset className="flex min-h-screen w-full flex-col bg-[#F5EDE1] text-[#1E1B14] dark:bg-[#0B131E] dark:text-[#EDF2F7] font-['Commissioner',sans-serif]">
+      <SidebarInset className="flex min-h-screen w-full min-w-0 flex-col bg-[#F5EDE1] text-[#1E1B14] dark:bg-[#0B131E] dark:text-[#EDF2F7] font-['Commissioner',sans-serif]">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[10px] focus:bg-[#142334] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outline-none dark:focus:bg-[#264363]"
@@ -33,9 +33,9 @@ const MainLayout = ({ children }: PropsWithChildren) => {
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-6 pb-28 focus:outline-none sm:px-6 md:py-6 lg:px-8"
+          className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col px-4 pt-4 pb-24 focus:outline-none sm:px-6 md:py-6 lg:px-8"
         >
-          <div key={location.pathname} className="animate-atelier-enter flex flex-1 flex-col">
+          <div key={location.pathname} className="animate-atelier-enter flex min-w-0 flex-1 flex-col">
             {children}
           </div>
         </main>

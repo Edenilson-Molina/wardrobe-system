@@ -102,78 +102,73 @@ const DashboardPage = () => {
       </section>
 
       {/* Tarjetas de métricas */}
-      <section
-        aria-label="Indicadores del taller"
-        className="animate-atelier-stagger grid grid-cols-3 items-stretch gap-2.5 md:gap-6"
-      >
-        <article className="flex h-full flex-col justify-between gap-1.5 rounded-2xl border border-[#CDC6BA]/60 bg-white p-3.5 shadow-[0_8px_20px_-12px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)] md:gap-3 md:p-6 md:shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE] md:text-xs">
-              <span className="md:hidden">Clientes</span>
-              <span className="hidden md:inline">Clientes registrados</span>
-            </span>
-            <Users
-              aria-hidden="true"
-              className="hidden h-5 w-5 text-[#7C5730] dark:text-[#EEBD8E] md:block"
-            />
-          </div>
-          <p className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-none tabular-nums text-[#1E1B14] dark:text-[#EDF2F7] md:text-[34px]">
-            {isLoading ? "—" : clientes.length}
-          </p>
-          <p className="hidden text-xs text-[#4B463E] dark:text-[#B4C0CE] md:block">
-            Base consolidada de contratantes
-          </p>
-        </article>
+      {/* Bento grid: Indicadores + Clientes recientes (izq) y Catálogo activo (der) */}
+      <section className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <div className="flex flex-col gap-6 lg:col-span-7">
+          {/* Indicadores principales */}
+          <div
+            aria-label="Indicadores del taller"
+            className="animate-atelier-stagger grid grid-cols-3 items-stretch gap-2.5 md:gap-4"
+          >
+            <article className="flex h-full flex-col justify-between gap-2.5 rounded-2xl border border-[#CDC6BA]/60 bg-white p-3.5 shadow-[0_8px_20px_-12px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)] md:p-5 md:shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE] md:text-xs">
+                  Clientes
+                </span>
+                <Users
+                  aria-hidden="true"
+                  className="hidden h-4 w-4 shrink-0 text-[#7C5730] dark:text-[#EEBD8E] md:block"
+                />
+              </div>
+              <p className="py-1 text-center font-['Crimson_Pro',serif] text-[30px] font-semibold leading-none tabular-nums text-[#1E1B14] dark:text-[#EDF2F7] md:text-[36px]">
+                {isLoading ? "—" : clientes.length}
+              </p>
+              <span className="mx-auto hidden rounded-full bg-[#F5EDE1] px-2.5 py-0.5 text-[11px] font-medium text-[#7C5730] dark:bg-[#162436] dark:text-[#EEBD8E] md:inline-block">
+                Contratantes
+              </span>
+            </article>
 
-        <article className="flex h-full flex-col justify-between gap-1.5 rounded-2xl border border-[#CDC6BA]/60 bg-white p-3.5 shadow-[0_8px_20px_-12px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)] md:gap-3 md:p-6 md:shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE] md:text-xs">
-              <span className="md:hidden">Perfiles</span>
-              <span className="hidden md:inline">Destinatarios</span>
-            </span>
-            <Ruler
-              aria-hidden="true"
-              className="hidden h-5 w-5 text-[#7C5730] dark:text-[#EEBD8E] md:block"
-            />
-          </div>
-          <p className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-none tabular-nums text-[#1E1B14] dark:text-[#EDF2F7] md:text-[34px]">
-            {isLoading ? "—" : totalDestinatarios}
-          </p>
-          <p className="hidden text-xs text-[#4B463E] dark:text-[#B4C0CE] md:block">
-            Perfiles asociados con historial de medidas
-          </p>
-        </article>
+            <article className="flex h-full flex-col justify-between gap-2.5 rounded-2xl border border-[#CDC6BA]/60 bg-white p-3.5 shadow-[0_8px_20px_-12px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)] md:p-5 md:shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE] md:text-xs">
+                  <span className="md:hidden">Perfiles</span>
+                  <span className="hidden md:inline">Destinatarios</span>
+                </span>
+                <Ruler
+                  aria-hidden="true"
+                  className="hidden h-4 w-4 shrink-0 text-[#7C5730] dark:text-[#EEBD8E] md:block"
+                />
+              </div>
+              <p className="py-1 text-center font-['Crimson_Pro',serif] text-[30px] font-semibold leading-none tabular-nums text-[#1E1B14] dark:text-[#EDF2F7] md:text-[36px]">
+                {isLoading ? "—" : totalDestinatarios}
+              </p>
+              <span className="mx-auto hidden rounded-full bg-[#F5EDE1] px-2.5 py-0.5 text-[11px] font-medium text-[#7C5730] dark:bg-[#162436] dark:text-[#EEBD8E] md:inline-block">
+                Con medidas
+              </span>
+            </article>
 
-        <article className="flex h-full flex-col justify-between gap-1.5 rounded-2xl border border-[#CDC6BA]/60 bg-white p-3.5 shadow-[0_8px_20px_-12px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)] md:gap-3 md:p-6 md:shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE] md:text-xs">
-              <span className="md:hidden">Prendas</span>
-              <span className="hidden md:inline">Prendas en catálogo</span>
-            </span>
-            <Shirt
-              aria-hidden="true"
-              className="hidden h-5 w-5 text-[#7C5730] dark:text-[#EEBD8E] md:block"
-            />
+            <article className="flex h-full flex-col justify-between gap-2.5 rounded-2xl border border-[#CDC6BA]/60 bg-white p-3.5 shadow-[0_8px_20px_-12px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)] md:p-5 md:shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#4B463E] dark:text-[#B4C0CE] md:text-xs">
+                  <span className="md:hidden">Prendas</span>
+                  <span className="hidden md:inline">Catálogo</span>
+                </span>
+                <Shirt
+                  aria-hidden="true"
+                  className="hidden h-4 w-4 shrink-0 text-[#7C5730] dark:text-[#EEBD8E] md:block"
+                />
+              </div>
+              <p className="py-1 text-center font-['Crimson_Pro',serif] text-[30px] font-semibold leading-none tabular-nums text-[#1E1B14] dark:text-[#EDF2F7] md:text-[36px]">
+                {isLoading ? "—" : catalogo.length}
+              </p>
+              <span className="mx-auto hidden rounded-full bg-[#F5EDE1] px-2.5 py-0.5 text-[11px] font-medium text-[#7C5730] dark:bg-[#162436] dark:text-[#EEBD8E] md:inline-block">
+                Prendas activas
+              </span>
+            </article>
           </div>
-          <p className="font-['Crimson_Pro',serif] text-[28px] font-semibold leading-none tabular-nums text-[#1E1B14] dark:text-[#EDF2F7] md:text-[34px]">
-            {isLoading ? "—" : catalogo.length}
-          </p>
-          <p className="hidden text-xs text-[#4B463E] dark:text-[#B4C0CE] md:block">
-            Con esquema de medidas activo en cm
-          </p>
-        </article>
-      </section>
 
-      {/* Secciones operativas */}
-      {isLoading ? (
-        <div className="flex items-center gap-2 text-sm text-[#4B463E] dark:text-[#B4C0CE]">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Cargando información del taller...</span>
-        </div>
-      ) : (
-        <section className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
           {/* Clientes recientes */}
-          <article className="flex h-full flex-col gap-6 rounded-2xl border border-[#CDC6BA]/60 bg-white p-6 shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)] lg:col-span-7">
+          <article className="flex flex-1 flex-col gap-6 rounded-2xl border border-[#CDC6BA]/60 bg-white p-6 shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)]">
             <header className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <h2 className="font-['Crimson_Pro',serif] text-[26px] font-semibold leading-tight text-[#254D70] dark:text-[#EDF2F7]">
@@ -192,7 +187,12 @@ const DashboardPage = () => {
               </Link>
             </header>
 
-            {clientes.length === 0 ? (
+            {isLoading ? (
+              <div className="flex items-center gap-2 py-6 text-sm text-[#4B463E] dark:text-[#B4C0CE]">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Cargando clientes...</span>
+              </div>
+            ) : clientes.length === 0 ? (
               <p className="py-6 text-center text-sm text-[#4B463E] dark:text-[#B4C0CE]">
                 Aún no hay clientes registrados. Crea el primero desde{" "}
                 <Link
@@ -245,8 +245,9 @@ const DashboardPage = () => {
               </div>
             )}
           </article>
+        </div>
 
-          {/* Catálogo activo */}
+          {/* Catálogo activo (ocupa la altura de las dos filas en escritorio) */}
           <article className="flex h-full flex-col gap-6 rounded-2xl border border-[#CDC6BA]/60 bg-white p-6 shadow-[0_12px_28px_-16px_rgba(20,35,52,0.10)] dark:border-[#2B3B4E]/60 dark:bg-[#111C2B] dark:shadow-[0_12px_28px_-16px_rgba(0,0,0,0.35)] lg:col-span-5">
             <header className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
@@ -266,33 +267,39 @@ const DashboardPage = () => {
               </Link>
             </header>
 
-            <div className="flex flex-col gap-3">
-              {catalogo.map((tipo) => (
-                <div
-                  key={tipo.id}
-                  className="flex items-center justify-between gap-3 rounded-[10px] border border-[#CDC6BA]/60 bg-[#FBF3E6]/70 px-4 py-3 dark:border-[#2B3B4E]/60 dark:bg-[#162436]"
-                >
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="truncate text-sm font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
-                      {tipo.nombre}{" "}
-                      <span className="text-xs font-normal text-[#7C5730] dark:text-[#EEBD8E]">
-                        · {tipo.genero}
+            <div className="flex flex-1 flex-col gap-3">
+              {isLoading ? (
+                <div className="flex items-center gap-2 py-6 text-sm text-[#4B463E] dark:text-[#B4C0CE]">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Cargando catálogo...</span>
+                </div>
+              ) : (
+                catalogo.map((tipo) => (
+                  <div
+                    key={tipo.id}
+                    className="flex items-center justify-between gap-3 rounded-[10px] border border-[#CDC6BA]/60 bg-[#FBF3E6]/70 px-4 py-3 dark:border-[#2B3B4E]/60 dark:bg-[#162436]"
+                  >
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="truncate text-sm font-semibold text-[#1E1B14] dark:text-[#EDF2F7]">
+                        {tipo.nombre}{" "}
+                        <span className="text-xs font-normal text-[#7C5730] dark:text-[#EEBD8E]">
+                          · {tipo.genero}
+                        </span>
                       </span>
-                    </span>
-                    <span className="text-xs tabular-nums text-[#4B463E] dark:text-[#B4C0CE]">
-                      {tipo.esquemaActivo?.camposRequeridos.length ?? 0} medidas
-                      requeridas
+                      <span className="text-xs tabular-nums text-[#4B463E] dark:text-[#B4C0CE]">
+                        {tipo.esquemaActivo?.camposRequeridos.length ?? 0} medidas
+                        requeridas
+                      </span>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[#FFEEE0] px-3 py-1 text-sm font-semibold tabular-nums text-[#472A06] dark:bg-[#332414] dark:text-[#FFDCBD]">
+                      ${tipo.precioBase.toFixed(2)}
                     </span>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#FFEEE0] px-3 py-1 text-sm font-semibold tabular-nums text-[#472A06] dark:bg-[#332414] dark:text-[#FFDCBD]">
-                    ${tipo.precioBase.toFixed(2)}
-                  </span>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </article>
         </section>
-      )}
     </div>
   );
 };
