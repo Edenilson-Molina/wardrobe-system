@@ -83,6 +83,10 @@ El estado puede derivarse de las tareas y dependencias. Si se persiste
 para consulta rápida, debe actualizarse transaccionalmente o tratarse
 como una proyección reconciliable.
 
+### Tablero Kanban operativo por etapa
+
+Para la operación diaria del taller, el avance de las prendas habilitadas se visualiza en un tablero Kanban organizado por etapa activa (`Corte`, `Costura`, `Prueba`, `Ajustes`, `Revisión final` y `Terminado`). Cada tarjeta representa una prenda en curso con su correlativo de pedido, destinatario, prioridad de entrega, estado de la tarea vigente y tiempo acumulado, permitiendo iniciar, pausar o completar sesiones, omitir una etapa con justificación o abrir un nuevo ciclo de ajustes sin violar las dependencias secuenciales del flujo fijo.
+
 ## 5.7 Sesiones de trabajo
 
 Una tarea puede contener múltiples sesiones. Cada sesión representa un

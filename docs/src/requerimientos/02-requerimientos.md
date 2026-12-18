@@ -92,6 +92,7 @@ pedido; no se contempla entrega parcial en el MVP.
 | RF-PRO-05 | Registrar múltiples sesiones por tarea | MVP |
 | RF-PRO-06 | Iniciar, pausar, reanudar y finalizar sesiones | MVP |
 | RF-PRO-07 | Permitir corrección manual auditada de tiempos | MVP |
+| RF-PRO-08 | Visualizar y operar el avance de prendas en un tablero Kanban por etapa | MVP |
 | RF-PLA-01 | Configurar capacidad y meta semanal | MVP |
 | RF-PLA-02 | Configurar disponibilidad por actividad y día | MVP |
 | RF-PLA-03 | Generar una propuesta de plan semanal | MVP |
