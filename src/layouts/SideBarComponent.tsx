@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/collapsible"
 
 import {
+  BarChart3,
   Box,
   CalendarDays,
   ChevronRight,
@@ -66,6 +67,11 @@ const menuItems: Array<{ seccion: string; data: SidebarNavItem[] }> = [
         title: "Planificación",
         url: "/planificacion",
         icon: CalendarDays,
+      },
+      {
+        title: "Reportes",
+        url: "/reportes",
+        icon: BarChart3,
       },
     ],
   },

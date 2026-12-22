@@ -60,6 +60,10 @@ export const routes: Router[] = [
         ),
       },
       {
+        path: "/reportes",
+        Component: lazy(() => import("@/features/reportes/pages/ReportesPage")),
+      },
+      {
         path: "/template",
         Guard: PermissionGuard,
         meta: {
