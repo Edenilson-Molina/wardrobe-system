@@ -44,6 +44,7 @@ export const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Fase 5 · Producción y Kanban', link: '/desarrollo/fase-05', icon: icon('workflow') },
       { text: 'Fase 6 · Planificación semanal', link: '/desarrollo/fase-06', icon: icon('calendar-days') },
       { text: 'Fase 7 · Entregas y reportes', link: '/desarrollo/fase-07', icon: icon('flag') },
+      { text: 'Fase 8 · Usuarios y roles', link: '/desarrollo/fase-08', icon: icon('users') },
       { text: 'Respaldo de PostgreSQL', link: '/desarrollo/docs/respaldo-postgresql', icon: icon('hard-drive') },
     ],
   },
