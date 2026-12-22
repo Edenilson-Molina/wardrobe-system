@@ -68,8 +68,8 @@ implementa el monolito modular con separación tipo Clean Architecture
 | **Fase 3** | **Cotizaciones y conversión a pedido con correlativo y *snapshots*** | **Completada** | [fase-03.md](./fase-03.md) |
 | **Fase 4** | **Pagos, saldo, materiales y habilitación de producción** | **Completada** | [fase-04.md](./fase-04.md) |
 | **Fase 5** | **Producción operativa por prenda, flujo fijo, sesiones y tablero Kanban** | **Completada** | [fase-05.md](./fase-05.md) |
-| Fase 6 | Planificación semanal, capacidad y ajustes manuales | Pendiente | — |
-| Fase 7 | Entrega completa del pedido, reportes operativos y notificaciones | Pendiente | — |
+| **Fase 6** | **Planificación semanal, capacidad y ajustes manuales** | **Completada** | [fase-06.md](./fase-06.md) |
+| **Fase 7** | **Entrega completa del pedido, reportes y plantillas de notificación** | **En curso** | [fase-07.md](./fase-07.md) |
 
 > **Criterio de avance:** cada fase se documenta en su archivo
 > `fase-0X.md` indicando los requerimientos y decisiones que cubre, las
