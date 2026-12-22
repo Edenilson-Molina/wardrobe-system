@@ -1,17 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  BarChart3,
   Box,
+  CalendarDays,
   ClipboardList,
   FileText,
   Moon,
   Ruler,
+  Scissors,
   Search,
+  ShieldCheck,
   Sun,
   Users,
 } from "lucide-react";
 
 import { useTheme } from "@/components/specific/ThemeProvider";
+import { ROLES } from "@/constants/permissions";
+import { useSessionStore } from "@/store/session.store";
 import {
   Dialog,
   DialogContent,
@@ -29,6 +35,7 @@ interface CommandItem {
   group: "Navegación" | "Acciones" | "Clientes" | "Cotizaciones" | "Pedidos";
   label: string;
   subtitle?: string;
+  keywords?: string;
   onSelect: () => void;
   icon: typeof Box;
 }
@@ -41,6 +48,8 @@ interface CommandPaletteProps {
 export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
   const navigate = useNavigate();
   const { setTheme } = useTheme();
+  const hasRole = useSessionStore((state) => state.hasRole);
+  const isAdmin = hasRole(ROLES.ADMINISTRADOR);
   const [query, setQuery] = useState("");
   const [dynamicItems, setDynamicItems] = useState<CommandItem[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -159,6 +168,42 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
         },
       },
       {
+        id: "nav-produccion",
+        group: "Navegación",
+        label: "Ir a Producción",
+        subtitle: "Tablero Kanban de taller",
+        keywords: "kanban taller corte costura prueba ajustes revision",
+        icon: Scissors,
+        onSelect: () => {
+          navigate("/produccion");
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "nav-planificacion",
+        group: "Navegación",
+        label: "Ir a Planificación semanal",
+        subtitle: "Calendario, agenda y capacidad",
+        keywords: "calendario agenda capacidad semanal bloques",
+        icon: CalendarDays,
+        onSelect: () => {
+          navigate("/planificacion");
+          onOpenChange(false);
+        },
+      },
+      {
+        id: "nav-reportes",
+        group: "Navegación",
+        label: "Ir a Reportes operativos",
+        subtitle: "Entregas, ingresos y tiempos",
+        keywords: "metricas kpi entregas ingresos tiempos estadisticas",
+        icon: BarChart3,
+        onSelect: () => {
+          navigate("/reportes");
+          onOpenChange(false);
+        },
+      },
+      {
         id: "nav-catalogo",
         group: "Navegación",
         label: "Ir a Catálogo y medidas",
@@ -168,6 +213,22 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
           onOpenChange(false);
         },
       },
+      ...(isAdmin
+        ? [
+            {
+              id: "nav-usuarios",
+              group: "Navegación" as const,
+              label: "Ir a Usuarios y roles",
+              subtitle: "Cuentas de acceso y permisos",
+              keywords: "seguridad usuarios roles permisos cuentas sastre",
+              icon: ShieldCheck,
+              onSelect: () => {
+                navigate("/usuarios");
+                onOpenChange(false);
+              },
+            },
+          ]
+        : []),
       {
         id: "theme-light",
         group: "Acciones",
@@ -189,7 +250,7 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
         },
       },
     ],
-    [navigate, onOpenChange, setTheme]
+    [navigate, onOpenChange, setTheme, isAdmin]
   );
 
   const filtered = useMemo(() => {
@@ -200,6 +261,7 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
       (item) =>
         item.label.toLowerCase().includes(q) ||
         item.subtitle?.toLowerCase().includes(q) ||
+        item.keywords?.toLowerCase().includes(q) ||
         item.group.toLowerCase().includes(q)
     );
   }, [query, staticItems, dynamicItems]);
