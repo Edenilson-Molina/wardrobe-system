@@ -24,6 +24,7 @@ import {
   Box,
   CalendarDays,
   ChevronRight,
+  ChevronsUpDown,
   ClipboardList,
   FileText,
   Loader2,
@@ -31,9 +32,16 @@ import {
   Ruler,
   Scissors,
   ShieldCheck,
+  UserCog,
   Users,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 import { LogOut } from "lucide-react";
 
@@ -111,10 +119,21 @@ const menuItems: Array<{ seccion: string; data: SidebarNavItem[] }> = [
 
 export function AppSidebar() {
   const logout = useSessionStore((state) => state.logout);
+  const user = useSessionStore((state) => state.user);
+  const roles = useSessionStore((state) => state.roles);
   const hasRole = useSessionStore((state) => state.hasRole);
   const isAdmin = hasRole(ROLES.ADMINISTRADOR);
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+
+  const displayName = user
+    ? `${user.name} ${user.lastName}`.trim() || user.userName
+    : "Personal del taller";
+  const initials = user
+    ? `${user.name?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase() ||
+      user.userName.slice(0, 2).toUpperCase()
+    : "AE";
+  const primaryRole = roles[0] ?? "OPERATIVO";
 
   const handleLogout = async () => {
     try {
@@ -171,11 +190,7 @@ export function AppSidebar() {
           return (
             <SidebarGroup
               key={section.seccion}
-              className={
-                sectionIndex > 0
-                  ? "mt-1 border-t border-white/10 pt-3 dark:border-[#2B3B4E]/50"
-                  : ""
-              }
+              className={sectionIndex > 0 ? "mt-2 pt-1" : ""}
             >
               <SidebarGroupLabel className="px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#EAF1FF]/65 dark:text-[#D4E4FB]/60">
                 {section.seccion}
@@ -252,25 +267,58 @@ export function AppSidebar() {
           );
         })}
       </SidebarContent>
-      <SidebarFooter className="flex h-16 shrink-0 items-center justify-center border-t border-white/10 px-4 dark:border-[#2B3B4E]/50">
-        <Button
-          type="button"
-          onClick={handleLogout}
-          disabled={isLoading}
-          className="h-9 w-full rounded-md border border-white/15 bg-[#1E3148]/85 font-medium text-white hover:bg-[#1E3148] dark:border-[#2B3B4E] dark:bg-[#162436] dark:hover:bg-[#1E2F45]"
-        >
-          {isLoading ? (
-            <>
-              <Loader2 className="size-4 animate-spin" />
-              Cerrando sesión...
-            </>
-          ) : (
-            <>
-              <LogOut className="size-4" />
+      <SidebarFooter className="shrink-0 p-3">
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[#1E3148]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 dark:hover:bg-[#162436]"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E3148] text-xs font-semibold text-white ring-1 ring-white/15 dark:bg-[#264363]">
+                {initials}
+              </span>
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block truncate text-xs font-semibold text-white">
+                  {displayName}
+                </span>
+                <span className="block truncate text-[10px] font-medium uppercase tracking-[0.06em] text-[#EEBD8E]">
+                  {primaryRole}
+                </span>
+              </span>
+              <ChevronsUpDown className="h-4 w-4 shrink-0 text-[#EAF1FF]/70" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side="top"
+            align="center"
+            sideOffset={8}
+            className="w-[var(--radix-dropdown-menu-trigger-width)]"
+          >
+            <DropdownMenuItem onClick={() => navigate("/perfil")}>
+              <UserCog className="mr-2 h-4 w-4" />
+              Mi perfil
+            </DropdownMenuItem>
+            {isAdmin && (
+              <DropdownMenuItem onClick={() => navigate("/usuarios")}>
+                <ShieldCheck className="mr-2 h-4 w-4" />
+                Usuarios y roles
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              disabled={isLoading}
+              onClick={() => void handleLogout()}
+              className="text-[#BA1A1A] hover:bg-[#FFDAD6]/60 focus:bg-[#FFDAD6]/60 focus:text-[#BA1A1A] dark:text-[#FFB4AB] dark:hover:bg-[#93000A]/30 dark:focus:bg-[#93000A]/30 dark:focus:text-[#FFB4AB]"
+            >
+              {isLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <LogOut className="mr-2 h-4 w-4" />
+              )}
               Cerrar sesión
-            </>
-          )}
-        </Button>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </SidebarFooter>
     </Sidebar>
   );

@@ -16,8 +16,8 @@ export function ModeToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          className="h-11 w-11 rounded-full border-[#CDC6BA]/60 bg-[#FBF3E6] text-[#4B463E] transition-transform hover:bg-[#EFE7DB] hover:text-[#1E1B14] active:scale-95 dark:border-[#2B3B4E]/60 dark:bg-[#162436] dark:text-[#EEBD8E] dark:hover:bg-[#1E2F45] dark:hover:text-[#EDF2F7] md:h-9 md:w-9"
-          variant="outline"
+          className="h-9 w-9 rounded-lg text-[#EAF1FF] transition-colors hover:bg-[#1E3148] hover:text-white active:scale-95 md:text-[#4B463E] md:hover:bg-[#EFE7DB] md:hover:text-[#1E1B14] dark:text-[#B4C0CE] dark:hover:bg-[#1E2F45] dark:hover:text-[#EDF2F7]"
+          variant="ghost"
           size="icon"
         >
           <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />

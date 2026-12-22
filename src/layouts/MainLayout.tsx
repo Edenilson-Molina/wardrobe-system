@@ -33,7 +33,9 @@ const MainLayout = ({ children }: PropsWithChildren) => {
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto flex w-full min-w-0 max-w-7xl flex-1 flex-col px-4 pt-4 pb-24 focus:outline-none sm:px-6 md:py-6 lg:px-8"
+          className={`mx-auto flex w-full min-w-0 flex-1 flex-col px-4 pt-4 pb-24 transition-[max-width] duration-200 focus:outline-none sm:px-6 md:py-6 lg:px-8 ${
+            openSideBar ? "max-w-7xl" : "max-w-[1520px]"
+          }`}
         >
           <div key={location.pathname} className="animate-atelier-enter flex min-w-0 flex-1 flex-col">
             {children}
@@ -42,7 +44,11 @@ const MainLayout = ({ children }: PropsWithChildren) => {
 
         {/* Pie de página escritorio */}
         <footer className="hidden h-16 shrink-0 items-center border-t border-[#CDC6BA]/60 bg-[#FBF3E6] px-4 dark:border-[#2B3B4E]/50 dark:bg-[#111C2B]/60 sm:px-6 md:flex lg:px-8">
-          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 text-xs text-[#4B463E] dark:text-[#B4C0CE]">
+          <div
+            className={`mx-auto flex w-full flex-wrap items-center justify-between gap-2 text-xs text-[#4B463E] transition-[max-width] duration-200 dark:text-[#B4C0CE] ${
+              openSideBar ? "max-w-7xl" : "max-w-[1520px]"
+            }`}
+          >
             <span>Atelier Elmer · Taller de Confección</span>
             <span>&copy; {new Date().getFullYear()} Todos los derechos reservados</span>
           </div>
