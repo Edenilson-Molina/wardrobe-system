@@ -277,11 +277,11 @@ export function AppSidebar() {
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E3148] text-xs font-semibold text-white ring-1 ring-white/15 dark:bg-[#264363]">
                 {initials}
               </span>
-              <span className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate text-xs font-semibold text-white">
+              <span className="min-w-0 flex-1 space-y-0.5">
+                <span className="block truncate text-[13px] font-semibold leading-snug text-white">
                   {displayName}
                 </span>
-                <span className="block truncate text-[10px] font-medium uppercase tracking-[0.06em] text-[#EEBD8E]">
+                <span className="block truncate text-[11px] font-medium uppercase leading-snug tracking-[0.08em] text-[#EAF1FF]/65 dark:text-[#D4E4FB]/65">
                   {primaryRole}
                 </span>
               </span>

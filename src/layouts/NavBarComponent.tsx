@@ -69,11 +69,11 @@ export const AppNavbar = () => {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="font-normal">
-          <p className="truncate text-sm font-medium text-[#142334] dark:text-[#EDF2F7]">
+        <DropdownMenuLabel className="space-y-0.5 font-normal">
+          <p className="truncate text-sm font-medium leading-snug text-[#142334] dark:text-[#EDF2F7]">
             {displayName}
           </p>
-          <p className="truncate text-[11px] uppercase tracking-[0.06em] text-[#7C5730] dark:text-[#EEBD8E]">
+          <p className="truncate text-[11px] font-medium uppercase leading-snug tracking-[0.08em] text-[#7C5730] dark:text-[#EEBD8E]">
             {primaryRole}
           </p>
         </DropdownMenuLabel>
@@ -146,13 +146,13 @@ export const AppNavbar = () => {
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
-            className="inline-flex h-9 w-56 items-center justify-between gap-3 rounded-lg border border-[#CDC6BA]/50 bg-[#FBF3E6]/60 px-3 text-xs text-[#4B463E] transition-colors hover:bg-[#EFE7DB]/80 dark:border-[#2B3B4E]/70 dark:bg-[#162436]/70 dark:text-[#B4C0CE] dark:hover:bg-[#1E2F45] lg:w-72"
+            className="inline-flex h-9 w-60 items-center justify-between gap-3 rounded-lg border border-[#CDC6BA]/50 bg-[#FBF3E6]/60 px-3 text-sm text-[#4B463E] transition-colors hover:bg-[#EFE7DB]/80 dark:border-[#2B3B4E]/70 dark:bg-[#162436]/70 dark:text-[#B4C0CE] dark:hover:bg-[#1E2F45] lg:w-80"
           >
             <span className="flex min-w-0 items-center gap-2">
-              <Search className="h-3.5 w-3.5 shrink-0 text-[#7C5730] dark:text-[#EEBD8E]" />
+              <Search className="h-4 w-4 shrink-0 text-[#7C5730] dark:text-[#EEBD8E]" />
               <span className="truncate">Buscar cliente, pedido o sección…</span>
             </span>
-            <kbd className="shrink-0 rounded bg-white/80 px-1.5 py-0.5 font-mono text-[10px] text-[#4B463E] dark:bg-[#111C2B] dark:text-[#B4C0CE]">
+            <kbd className="shrink-0 rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px] text-[#4B463E] dark:bg-[#111C2B] dark:text-[#B4C0CE]">
               Ctrl K
             </kbd>
           </button>

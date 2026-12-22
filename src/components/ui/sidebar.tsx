@@ -198,7 +198,15 @@ const Sidebar = React.forwardRef<
 
     if (isMobile) {
       return (
-        <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+        <>
+          {openMobile && (
+            <div
+              aria-hidden="true"
+              onClick={() => setOpenMobile(false)}
+              className="fixed inset-0 z-40 bg-black/50 transition-opacity"
+            />
+          )}
+          <Sheet modal={false} open={openMobile} onOpenChange={setOpenMobile} {...props}>
           <SheetContent
             data-sidebar="sidebar"
             data-mobile="true"
@@ -216,7 +224,8 @@ const Sidebar = React.forwardRef<
             </SheetHeader>
             <div className="flex h-full w-full flex-col">{children}</div>
           </SheetContent>
-        </Sheet>
+          </Sheet>
+        </>
       )
     }
 

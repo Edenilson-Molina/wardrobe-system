@@ -22,7 +22,7 @@ const MainLayout = ({ children }: PropsWithChildren) => {
   return (
     <SidebarProvider open={openSideBar} onOpenChange={setOpenSideBar}>
       <AppSidebar />
-      <SidebarInset className="flex min-h-screen w-full min-w-0 flex-col bg-[#F5EDE1] text-[#1E1B14] dark:bg-[#0B131E] dark:text-[#EDF2F7] font-['Commissioner',sans-serif]">
+      <SidebarInset className="flex h-svh w-full min-w-0 flex-col overflow-y-auto bg-[#F5EDE1] text-[#1E1B14] dark:bg-[#0B131E] dark:text-[#EDF2F7] font-['Commissioner',sans-serif]">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[10px] focus:bg-[#142334] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg focus:outline-none dark:focus:bg-[#264363]"
