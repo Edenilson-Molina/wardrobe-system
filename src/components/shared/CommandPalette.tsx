@@ -12,6 +12,7 @@ import {
   Search,
   ShieldCheck,
   Sun,
+  UserCog,
   Users,
 } from "lucide-react";
 
@@ -229,6 +230,18 @@ export const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
             },
           ]
         : []),
+      {
+        id: "nav-perfil",
+        group: "Navegación",
+        label: "Ir a Mi perfil",
+        subtitle: "Editar cuenta y contraseña",
+        keywords: "perfil cuenta contraseña clave usuario",
+        icon: UserCog,
+        onSelect: () => {
+          navigate("/perfil");
+          onOpenChange(false);
+        },
+      },
       {
         id: "theme-light",
         group: "Acciones",

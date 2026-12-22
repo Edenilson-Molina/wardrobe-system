@@ -1,5 +1,9 @@
 import network from "../../../services/network.services";
-import { LoginRequest, LoginResponse } from "@/types/auth.interface";
+import {
+  AuthenticatedUserResponse,
+  LoginRequest,
+  LoginResponse,
+} from "@/types/auth.interface";
 
 export const loginService = async (payload: LoginRequest) => {
   try {
@@ -13,3 +17,15 @@ export const loginService = async (payload: LoginRequest) => {
 export const logoutService = async () => {
   return await network.post("/auth/logout");
 };
+
+export const updateMyProfileService = (payload: {
+  name: string;
+  lastName: string;
+  email: string;
+  userName: string;
+}) => network.put<AuthenticatedUserResponse>("/auth/me", payload);
+
+export const changeMyPasswordService = (payload: {
+  currentPassword: string;
+  newPassword: string;
+}) => network.patch<void>("/auth/me/password", payload);

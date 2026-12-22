@@ -70,6 +70,10 @@ export const routes: Router[] = [
         Component: lazy(() => import("@/features/usuarios/pages/UsuariosPage")),
       },
       {
+        path: "/perfil",
+        Component: lazy(() => import("@/features/auth/pages/PerfilPage")),
+      },
+      {
         path: "/template",
         Guard: PermissionGuard,
         meta: {
