@@ -106,7 +106,7 @@ export const AppNavbar = () => {
   );
 
   return (
-    <header className="sticky top-0 z-20 border-b border-white/10 bg-[#142334] text-white dark:border-[#2B3B4E]/50 dark:bg-[#111C2B] md:border-[#CDC6BA]/50 md:bg-white/95 md:text-[#1E1B14] md:backdrop-blur-sm md:dark:border-[#2B3B4E]/50 md:dark:bg-[#111C2B]/95 md:dark:text-[#EDF2F7] print:hidden">
+    <header className="sticky top-0 z-20 border-b border-white/10 bg-[#142334] text-white dark:border-[#2B3B4E]/50 dark:bg-[#111C2B] md:border-b-0 md:bg-[#F5EDE1]/85 md:text-[#1E1B14] md:backdrop-blur-md md:dark:bg-[#0B131E]/85 md:dark:text-[#EDF2F7] print:hidden">
       {/* Cabecera móvil compartida */}
       <nav
         aria-label="Barra superior móvil"
@@ -146,13 +146,13 @@ export const AppNavbar = () => {
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
-            className="inline-flex h-9 w-60 items-center justify-between gap-3 rounded-lg border border-[#CDC6BA]/50 bg-[#FBF3E6]/60 px-3 text-sm text-[#4B463E] transition-colors hover:bg-[#EFE7DB]/80 dark:border-[#2B3B4E]/70 dark:bg-[#162436]/70 dark:text-[#B4C0CE] dark:hover:bg-[#1E2F45] lg:w-80"
+            className="inline-flex h-9 w-60 items-center justify-between gap-3 rounded-full border border-[#CDC6BA]/60 bg-white/80 px-3.5 text-sm text-[#4B463E] shadow-[0_1px_2px_rgba(20,35,52,0.04)] transition-all hover:border-[#B4885D]/60 hover:bg-white dark:border-[#2B3B4E]/70 dark:bg-[#111C2B]/80 dark:text-[#B4C0CE] dark:hover:border-[#EEBD8E]/40 dark:hover:bg-[#162436] lg:w-80"
           >
             <span className="flex min-w-0 items-center gap-2">
               <Search className="h-4 w-4 shrink-0 text-[#7C5730] dark:text-[#EEBD8E]" />
               <span className="truncate">Buscar cliente, pedido o sección…</span>
             </span>
-            <kbd className="shrink-0 rounded bg-white/80 px-1.5 py-0.5 font-mono text-[11px] text-[#4B463E] dark:bg-[#111C2B] dark:text-[#B4C0CE]">
+            <kbd className="shrink-0 rounded-md bg-[#F5EDE1] px-1.5 py-0.5 font-mono text-[11px] text-[#4B463E] dark:bg-[#162436] dark:text-[#B4C0CE]">
               Ctrl K
             </kbd>
           </button>

@@ -185,10 +185,50 @@
 .animate-atelier-stagger > *:nth-child(5) { animation-delay: 180ms; }
 .animate-atelier-stagger > *:nth-child(6) { animation-delay: 225ms; }
 
+@keyframes atelier-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-atelier-bar {
+  transform-origin: left center;
+  animation: atelier-bar-grow 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.atelier-canvas {
+  background-color: #F5EDE1;
+  background-image: radial-gradient(rgba(124, 87, 48, 0.055) 0.75px, transparent 0.75px);
+  background-size: 18px 18px;
+}
+
+.dark .atelier-canvas {
+  background-color: #0B131E;
+  background-image: radial-gradient(rgba(238, 189, 142, 0.04) 0.75px, transparent 0.75px);
+  background-size: 18px 18px;
+}
+
+.atelier-card-lift {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.atelier-card-lift:hover {
+  transform: translateY(-2px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-atelier-enter,
-  .animate-atelier-stagger > * {
+  .animate-atelier-stagger > *,
+  .animate-atelier-bar {
     animation: none;
+  }
+  .atelier-card-lift:hover {
+    transform: none;
   }
 }
 
