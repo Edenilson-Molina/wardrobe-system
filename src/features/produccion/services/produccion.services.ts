@@ -49,3 +49,8 @@ export const abrirNuevoCicloAjustesService = (prendaId: string) =>
   network.post<TareaProduccionResponse[]>(
     `/produccion/prendas/${prendaId}/ciclo-ajustes`
   );
+
+export const retrocederTareaService = (tareaId: string) =>
+  network.post<TareaProduccionResponse>(
+    `/produccion/tareas/${tareaId}/retroceder`
+  );

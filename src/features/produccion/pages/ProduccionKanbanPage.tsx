@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { RefreshCw, Scissors, Search } from "lucide-react";
+import { CalendarDays, RefreshCw, Scissors, Search } from "lucide-react";
 
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
@@ -22,6 +22,7 @@ import {
   finalizarSesionService,
   getTableroKanbanService,
   iniciarSesionTareaService,
+  retrocederTareaService,
 } from "../services/produccion.services";
 import {
   EtapaKanban,
@@ -149,10 +150,25 @@ const ProduccionKanbanPage = () => {
     }
   };
 
+  const handleRetroceder = async (tarea: TareaProduccionResponse) => {
+    try {
+      setBusyKey(`retroceder-${tarea.id}`);
+      setErrorMsg("");
+      await retrocederTareaService(tarea.id);
+      await cargarTablero(true);
+    } catch (error) {
+      setErrorMsg(
+        getApiErrorMessage(error, "No fue posible retroceder a la etapa anterior.")
+      );
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
   const getDropTransition = (
     card: PrendaKanbanCardResponse,
     targetCol: EtapaKanban
-  ): "completar" | "ajuste" | null => {
+  ): "completar" | "ajuste" | "retroceder" | null => {
     if (card.etapaKanban === targetCol) return null;
     const currentIdx = KANBAN_COLUMNS.findIndex(
       (c) => c.key === card.etapaKanban
@@ -165,6 +181,15 @@ const ProduccionKanbanPage = () => {
       targetIdx === currentIdx + 1
     ) {
       return "completar";
+    }
+
+    if (
+      card.etapaKanban !== "Terminado" &&
+      card.tareaActual &&
+      targetIdx === currentIdx - 1 &&
+      card.tareaActual.orden > 1
+    ) {
+      return "retroceder";
     }
 
     if (
@@ -185,16 +210,14 @@ const ProduccionKanbanPage = () => {
     setDragOverCol(null);
     if (!card || card.etapaKanban === targetCol) return;
 
-    if (card.tareaActual?.tieneSesionActiva) {
-      setErrorMsg(
-        "Pausa la sesión activa de la prenda antes de moverla de etapa."
-      );
-      return;
-    }
-
     const action = getDropTransition(card, targetCol);
     if (action === "completar" && card.tareaActual) {
       await handleCompletar(card.tareaActual);
+      return;
+    }
+
+    if (action === "retroceder" && card.tareaActual) {
+      await handleRetroceder(card.tareaActual);
       return;
     }
 
@@ -204,7 +227,7 @@ const ProduccionKanbanPage = () => {
     }
 
     setErrorMsg(
-      `El flujo es secuencial: completa la etapa actual (o usa Omitir) antes de pasar a ${targetLabel}.`
+      `El flujo es secuencial: mueve la prenda a la etapa contigua o a Ajustes (${targetLabel}).`
     );
   };
 
@@ -367,6 +390,16 @@ const ProduccionKanbanPage = () => {
               className="h-10 rounded-[10px] pl-9 md:h-11"
             />
           </div>
+          <Button
+            asChild
+            variant="outline"
+            className="h-10 shrink-0 gap-2 rounded-[10px] px-3 md:h-11 md:px-4"
+          >
+            <Link to="/planificacion">
+              <CalendarDays className="h-4 w-4" />
+              <span className="hidden sm:inline">Plan semanal</span>
+            </Link>
+          </Button>
           <Button
             type="button"
             variant="outline"
