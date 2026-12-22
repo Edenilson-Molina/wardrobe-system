@@ -19,6 +19,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Form,
   FormControl,
@@ -186,10 +187,11 @@ export function ConvertirPedidoCard({
                 <FormItem>
                   <FormLabel>Fecha prometida (mín. 3 días hábiles)</FormLabel>
                   <FormControl>
-                    <Input
-                      {...field}
-                      type="date"
+                    <DatePicker
+                      value={field.value}
+                      onChange={field.onChange}
                       min={calcularFechaMinimaInput()}
+                      allowClear={false}
                       className="h-11 rounded-[10px]"
                     />
                   </FormControl>

@@ -20,8 +20,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -88,39 +87,34 @@ const ReportesPage = () => {
           </p>
         </div>
 
-        <div className="grid w-full grid-cols-2 items-end gap-2 sm:flex sm:w-auto sm:flex-wrap">
-          <div className="space-y-1">
-            <Label htmlFor="rep-desde" className="text-xs">
-              Desde
-            </Label>
-            <Input
-              id="rep-desde"
-              type="date"
-              value={desde}
-              onChange={(e) => setDesde(e.target.value)}
-              className="h-10 w-full tabular-nums sm:w-44"
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="rep-hasta" className="text-xs">
-              Hasta
-            </Label>
-            <Input
-              id="rep-hasta"
-              type="date"
-              value={hasta}
-              onChange={(e) => setHasta(e.target.value)}
-              className="h-10 w-full tabular-nums sm:w-44"
-            />
-          </div>
+        <div className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto sm:flex-nowrap">
+          <DatePicker
+            id="rep-desde"
+            value={desde}
+            onChange={setDesde}
+            placeholder="Desde"
+            align="start"
+            className="h-10 w-full sm:w-36"
+          />
+          <DatePicker
+            id="rep-hasta"
+            value={hasta}
+            onChange={setHasta}
+            placeholder="Hasta"
+            align="end"
+            className="h-10 w-full sm:w-36"
+          />
           <Button
             type="button"
             variant="outline"
+            size="icon"
             onClick={() => void cargar()}
-            className="col-span-2 h-10 gap-2 sm:col-span-1"
+            title="Actualizar reportes"
+            aria-label="Actualizar reportes"
+            className="col-span-2 h-10 w-full shrink-0 gap-2 sm:col-span-1 sm:w-10"
           >
             <RefreshCw className="h-4 w-4" />
-            Actualizar
+            <span className="sm:hidden">Actualizar</span>
           </Button>
         </div>
       </section>
