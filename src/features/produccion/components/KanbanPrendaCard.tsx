@@ -3,6 +3,7 @@ import {
   Clock,
   GripVertical,
   Loader2,
+  MoreVertical,
   Pause,
   Play,
   RotateCcw,
@@ -13,6 +14,12 @@ import { Link } from "react-router-dom";
 import { GarmentIcon } from "@/components/shared/GarmentIcon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   PrendaKanbanCardResponse,
   TareaProduccionResponse,
@@ -147,7 +154,7 @@ export function KanbanPrendaCard({
         )}
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex w-full items-center gap-1.5">
         {tarea && !isTerminada && (
           <>
             {tarea.tieneSesionActiva ? (
@@ -157,14 +164,14 @@ export function KanbanPrendaCard({
                 variant="secondary"
                 disabled={busyKey === `pausar-${tarea.id}`}
                 onClick={() => onPausar(tarea)}
-                className="h-8 flex-1 gap-1 px-2 text-xs"
+                className="h-8 min-w-0 flex-1 gap-1 px-2 text-xs"
               >
                 {busyKey === `pausar-${tarea.id}` ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
                 ) : (
-                  <Pause className="h-3.5 w-3.5" />
+                  <Pause className="h-3.5 w-3.5 shrink-0" />
                 )}
-                Pausar
+                <span className="truncate">Pausar</span>
               </Button>
             ) : (
               (tarea.estado === "Disponible" || tarea.estado === "Pausada") && (
@@ -173,14 +180,16 @@ export function KanbanPrendaCard({
                   size="sm"
                   disabled={busyKey === `iniciar-${tarea.id}`}
                   onClick={() => onIniciar(tarea)}
-                  className="h-8 flex-1 gap-1 px-2 text-xs"
+                  className="h-8 min-w-0 flex-1 gap-1 px-2 text-xs"
                 >
                   {busyKey === `iniciar-${tarea.id}` ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
                   ) : (
-                    <Play className="h-3.5 w-3.5" />
+                    <Play className="h-3.5 w-3.5 shrink-0" />
                   )}
-                  {isPausada ? "Reanudar" : "Iniciar"}
+                  <span className="truncate">
+                    {isPausada ? "Reanudar" : "Iniciar"}
+                  </span>
                 </Button>
               )
             )}
@@ -194,34 +203,57 @@ export function KanbanPrendaCard({
                 variant="outline"
                 disabled={busyKey === `completar-${tarea.id}`}
                 onClick={() => onCompletar(tarea)}
-                className="h-8 flex-1 gap-1 px-2 text-xs"
+                className="h-8 min-w-0 flex-1 gap-1 px-2 text-xs"
               >
                 {busyKey === `completar-${tarea.id}` ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
                 ) : (
-                  <Check className="h-3.5 w-3.5" />
+                  <Check className="h-3.5 w-3.5 shrink-0" />
                 )}
-                Completar
+                <span className="truncate">Completar</span>
               </Button>
             )}
 
-            {canOmitir && tarea.estado !== "Bloqueada" && (
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                onClick={() => onOmitir(card, tarea)}
-                title="Omitir etapa"
-                aria-label="Omitir etapa"
-                className="h-8 w-8 shrink-0 text-[#4B463E] dark:text-[#B4C0CE]"
-              >
-                <SkipForward className="h-3.5 w-3.5" />
-              </Button>
+            {((canOmitir && tarea.estado !== "Bloqueada") || canAjustar) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label="Más acciones de la prenda"
+                    className="h-8 w-8 shrink-0 text-[#4B463E] dark:text-[#B4C0CE]"
+                  >
+                    <MoreVertical className="h-3.5 w-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-44">
+                  {canOmitir && tarea.estado !== "Bloqueada" && (
+                    <DropdownMenuItem onClick={() => onOmitir(card, tarea)}>
+                      <SkipForward className="mr-2 h-3.5 w-3.5" />
+                      Omitir etapa
+                    </DropdownMenuItem>
+                  )}
+                  {canAjustar && (
+                    <DropdownMenuItem
+                      disabled={busyKey === `ajuste-${card.prendaId}`}
+                      onClick={() => onNuevoCicloAjustes(card.prendaId)}
+                    >
+                      {busyKey === `ajuste-${card.prendaId}` ? (
+                        <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <RotateCcw className="mr-2 h-3.5 w-3.5 text-[#7C5730] dark:text-[#EEBD8E]" />
+                      )}
+                      Nuevo ajuste
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </>
         )}
 
-        {canAjustar && (
+        {isTerminada && canAjustar && (
           <Button
             type="button"
             size="sm"
@@ -229,14 +261,14 @@ export function KanbanPrendaCard({
             disabled={busyKey === `ajuste-${card.prendaId}`}
             onClick={() => onNuevoCicloAjustes(card.prendaId)}
             title="Abrir nuevo ciclo de ajustes"
-            className="h-8 shrink-0 gap-1 px-2 text-xs text-[#7C5730] dark:text-[#EEBD8E]"
+            className="h-8 w-full justify-center gap-1.5 px-2 text-xs text-[#7C5730] dark:text-[#EEBD8E]"
           >
             {busyKey === `ajuste-${card.prendaId}` ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <RotateCcw className="h-3.5 w-3.5" />
             )}
-            Ajuste
+            Nuevo ajuste
           </Button>
         )}
       </div>
