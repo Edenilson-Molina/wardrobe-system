@@ -6,11 +6,15 @@ import {
   AsignarMaterialPrendaRequest,
   CompraMaterialResponse,
   EstadoPedido,
+  EventoNotificacionResponse,
+  NotificacionesPedidoResponse,
   PagoResponse,
   PedidoDetalleResponse,
   PedidoObservacionResponse,
   PedidoResumenResponse,
   RegistrarCompraMaterialRequest,
+  RegistrarEntregaRequest,
+  RegistrarNotificacionRequest,
   RegistrarPagoRequest,
   ResumenPagosPedidoResponse,
 } from "../types/pedidos.interface";
@@ -33,6 +37,23 @@ export const agregarObservacionPedidoService = (
 
 export const habilitarProduccionPedidoService = (id: string) =>
   network.post<PedidoDetalleResponse>(`/pedidos/${id}/habilitar-produccion`);
+
+export const registrarEntregaPedidoService = (
+  id: string,
+  payload: RegistrarEntregaRequest
+) => network.post<PedidoDetalleResponse>(`/pedidos/${id}/entregar`, payload);
+
+export const getNotificacionesPedidoService = (pedidoId: string) =>
+  network.get<NotificacionesPedidoResponse>(`/notificaciones/pedidos/${pedidoId}`);
+
+export const registrarEventoNotificacionService = (
+  pedidoId: string,
+  payload: RegistrarNotificacionRequest
+) =>
+  network.post<EventoNotificacionResponse>(
+    `/notificaciones/pedidos/${pedidoId}/registrar`,
+    payload
+  );
 
 export const listPagosPedidoService = (pedidoId: string) =>
   network.get<ResumenPagosPedidoResponse>(`/pedidos/${pedidoId}/pagos`);
@@ -65,3 +86,8 @@ export const asignarMaterialPrendaService = (
     `/pedidos/${pedidoId}/materiales/asignaciones`,
     payload
   );
+
+export const downloadFichaPedidoPdfService = (pedidoId: string) =>
+  network.get<Blob>(`/pedidos/${pedidoId}/ficha-pdf`, {
+    responseType: "blob",
+  });

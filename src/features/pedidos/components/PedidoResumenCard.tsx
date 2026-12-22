@@ -1,4 +1,4 @@
-import { CreditCard, Loader2, Play, ShieldCheck } from "lucide-react";
+import { CreditCard, Loader2, PackageCheck, Play, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,14 @@ interface PedidoResumenCardProps {
   porcentajePagado: number;
   clienteAutorizadoSinAnticipo?: boolean;
   puedeIniciarProduccion?: boolean;
+  puedeEntregarse?: boolean;
+  canEntregar?: boolean;
+  fechaEntregaReal?: string | null;
+  recibidoPorNombre?: string | null;
   isHabilitandoProduccion?: boolean;
   onOpenPagos: () => void;
   onHabilitarProduccion?: () => void;
+  onOpenEntregar?: () => void;
   className?: string;
 }
 
@@ -36,9 +41,14 @@ export function PedidoResumenCard({
   porcentajePagado,
   clienteAutorizadoSinAnticipo = false,
   puedeIniciarProduccion = false,
+  puedeEntregarse = false,
+  canEntregar = false,
+  fechaEntregaReal = null,
+  recibidoPorNombre = null,
   isHabilitandoProduccion = false,
   onOpenPagos,
   onHabilitarProduccion,
+  onOpenEntregar,
   className = "",
 }: PedidoResumenCardProps) {
   return (
@@ -139,6 +149,41 @@ export function PedidoResumenCard({
                 </p>
               )}
             </>
+          )}
+
+          {estado === "Terminado" && onOpenEntregar && (
+            <>
+              <Button
+                type="button"
+                disabled={!puedeEntregarse || !canEntregar}
+                onClick={onOpenEntregar}
+                className="w-full justify-center gap-2 bg-[#1F6E43] text-white hover:bg-[#185634]"
+              >
+                <PackageCheck className="h-4 w-4" />
+                Registrar entrega
+              </Button>
+              {!puedeEntregarse && (
+                <p className="text-center text-xs text-[#4B463E] dark:text-[#B4C0CE]">
+                  {saldoPendiente > 0
+                    ? `Liquida el saldo pendiente ($${saldoPendiente.toFixed(2)}) para entregar.`
+                    : "Todas las prendas deben estar terminadas para entregar."}
+                </p>
+              )}
+            </>
+          )}
+
+          {estado === "Entregado" && (
+            <div className="rounded-xl border border-[#1F6E43]/30 bg-[#1F6E43]/10 p-3 text-xs text-[#1F6E43] dark:border-[#3DA86E]/40 dark:bg-[#1F6E43]/20 dark:text-[#7CE0A6]">
+              <p className="font-semibold">Pedido entregado</p>
+              {fechaEntregaReal && (
+                <p className="mt-0.5 tabular-nums">
+                  Fecha: {new Date(fechaEntregaReal).toLocaleString()}
+                </p>
+              )}
+              {recibidoPorNombre && (
+                <p className="mt-0.5">Recibido por: {recibidoPorNombre}</p>
+              )}
+            </div>
           )}
         </div>
       </CardContent>

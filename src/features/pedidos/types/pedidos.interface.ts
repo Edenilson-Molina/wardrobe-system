@@ -30,6 +30,48 @@ export interface PedidoResumenResponse {
   saldoPendiente?: number;
   clienteAutorizadoSinAnticipo?: boolean;
   puedeIniciarProduccion?: boolean;
+  puedeEntregarse?: boolean;
+  fechaEntregaReal?: string | null;
+  entregadoPorNombre?: string | null;
+  recibidoPorNombre?: string | null;
+  notasEntrega?: string | null;
+  clienteTelefono?: string | null;
+}
+
+export interface RegistrarEntregaRequest {
+  recibidoPorNombre?: string | null;
+  notasEntrega?: string | null;
+}
+
+export interface MensajeSugeridoPedidoResponse {
+  codigoPlantilla: string;
+  titulo: string;
+  mensajeRenderizado: string;
+}
+
+export interface EventoNotificacionResponse {
+  id: string;
+  pedidoId: string;
+  codigoPlantilla: string;
+  canal: string;
+  contenidoGenerado: string;
+  registradoPorNombre?: string | null;
+  fechaCreacion: string;
+}
+
+export interface NotificacionesPedidoResponse {
+  pedidoId: string;
+  correlativo: string;
+  clienteNombre: string;
+  clienteTelefono?: string | null;
+  sugeridos: MensajeSugeridoPedidoResponse[];
+  historial: EventoNotificacionResponse[];
+}
+
+export interface RegistrarNotificacionRequest {
+  codigoPlantilla: string;
+  contenidoGenerado: string;
+  canal?: string;
 }
 
 export interface PedidoPrendaResponse {
@@ -78,6 +120,48 @@ export interface PedidoDetalleResponse {
   saldoPendiente?: number;
   clienteAutorizadoSinAnticipo?: boolean;
   puedeIniciarProduccion?: boolean;
+  puedeEntregarse?: boolean;
+  fechaEntregaReal?: string | null;
+  entregadoPorNombre?: string | null;
+  recibidoPorNombre?: string | null;
+  notasEntrega?: string | null;
+  clienteTelefono?: string | null;
+}
+
+export interface RegistrarEntregaRequest {
+  recibidoPorNombre?: string | null;
+  notasEntrega?: string | null;
+}
+
+export interface MensajeSugeridoPedidoResponse {
+  codigoPlantilla: string;
+  titulo: string;
+  mensajeRenderizado: string;
+}
+
+export interface EventoNotificacionResponse {
+  id: string;
+  pedidoId: string;
+  codigoPlantilla: string;
+  canal: string;
+  contenidoGenerado: string;
+  registradoPorNombre?: string | null;
+  fechaCreacion: string;
+}
+
+export interface NotificacionesPedidoResponse {
+  pedidoId: string;
+  correlativo: string;
+  clienteNombre: string;
+  clienteTelefono?: string | null;
+  sugeridos: MensajeSugeridoPedidoResponse[];
+  historial: EventoNotificacionResponse[];
+}
+
+export interface RegistrarNotificacionRequest {
+  codigoPlantilla: string;
+  contenidoGenerado: string;
+  canal?: string;
 }
 
 export type TipoPago = "Anticipo" | "Abono" | "Liquidacion";

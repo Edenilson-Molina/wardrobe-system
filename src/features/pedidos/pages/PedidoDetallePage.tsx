@@ -4,15 +4,19 @@ import {
   ArrowLeft,
   Calendar,
   ClipboardCheck,
+  FileDown,
   Loader2,
   MessageSquareText,
+  MoreVertical,
   PackageCheck,
-  Printer,
   Scissors,
+  Send,
   ShoppingBag,
   Truck,
 } from "lucide-react";
 
+import { PERMISSIONS } from "@/constants/permissions";
+import { useSessionStore } from "@/store/session.store";
 import {
   AlternatingTimeline,
   TimelineStepItem,
@@ -20,14 +24,24 @@ import {
 import { ErrorBanner } from "@/components/shared/ErrorBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { getApiErrorMessage } from "@/utils/apiError";
 import { MaterialesPedidoDialog } from "../components/MaterialesPedidoDialog";
+import { NotificarClienteDialog } from "../components/NotificarClienteDialog";
 import { ObservacionesPedidoDialog } from "../components/ObservacionesPedidoDialog";
 import { PagosPedidoDialog } from "../components/PagosPedidoDialog";
 import { PedidoPrendaCard } from "../components/PedidoPrendaCard";
 import { PedidoResumenCard } from "../components/PedidoResumenCard";
+import { RegistrarEntregaDialog } from "../components/RegistrarEntregaDialog";
 import { ProduccionPedidoDialog } from "@/features/produccion/components/ProduccionPedidoDialog";
 import {
+  downloadFichaPedidoPdfService,
   getPedidoByIdService,
   habilitarProduccionPedidoService,
 } from "../services/pedidos.services";
@@ -114,7 +128,13 @@ const PedidoDetallePage = () => {
   const [showPagosDialog, setShowPagosDialog] = useState(false);
   const [showMaterialesDialog, setShowMaterialesDialog] = useState(false);
   const [showProduccionDialog, setShowProduccionDialog] = useState(false);
+  const [showEntregarDialog, setShowEntregarDialog] = useState(false);
+  const [showNotificarDialog, setShowNotificarDialog] = useState(false);
   const [isHabilitando, setIsHabilitando] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const canEntregar = useSessionStore((state) =>
+    state.hasPermission(PERMISSIONS.ENTREGAS_REGISTRAR)
+  );
 
   const cargarPedido = useCallback(async (silent = false) => {
     if (!id) return;
@@ -134,6 +154,32 @@ const PedidoDetallePage = () => {
   useEffect(() => {
     void cargarPedido();
   }, [cargarPedido]);
+
+  const handleDescargarFichaPdf = async () => {
+    if (!pedido || isDownloadingPdf) return;
+    try {
+      setIsDownloadingPdf(true);
+      setActionError("");
+      const { data } = await downloadFichaPedidoPdfService(pedido.id);
+      const url = URL.createObjectURL(data);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Ficha-${pedido.correlativo}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      setActionError(
+        getApiErrorMessage(
+          error,
+          "No fue posible generar la ficha PDF del pedido."
+        )
+      );
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
 
   const handleHabilitarProduccion = async () => {
     if (!pedido) return;
@@ -253,57 +299,74 @@ const PedidoDetallePage = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
           {(pedido.estado === "EnProduccion" ||
             pedido.estado === "Terminado") && (
-            <>
-              <Button
-                type="button"
-                variant="default"
-                onClick={() => setShowProduccionDialog(true)}
-                className="h-10 shrink-0 gap-2"
-              >
-                <Scissors className="h-4 w-4" />
-                Producción
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                className="h-10 shrink-0 gap-2"
-              >
-                <Link to="/produccion">Ver en tablero</Link>
-              </Button>
-            </>
+            <Button
+              type="button"
+              variant="default"
+              onClick={() => setShowProduccionDialog(true)}
+              className="h-10 shrink-0 gap-2"
+            >
+              <Scissors className="h-4 w-4" />
+              Producción
+            </Button>
           )}
           <Button
             type="button"
             variant="outline"
-            onClick={() => setShowMaterialesDialog(true)}
+            onClick={() => setShowNotificarDialog(true)}
             className="h-10 shrink-0 gap-2"
           >
-            <ShoppingBag className="h-4 w-4" />
-            Materiales
+            <Send className="h-4 w-4" />
+            Notificar
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setShowObsDialog(true)}
-            className="h-10 shrink-0 gap-2 border-[#B4885D]/50 text-[#7C5730] hover:bg-[#FFEEE0] dark:border-[#EEBD8E]/40 dark:text-[#EEBD8E] dark:hover:bg-[#332414]"
-          >
-            <MessageSquareText className="h-4 w-4" />
-            {totalNotas > 0
-              ? `Observaciones (${totalNotas})`
-              : "Agregar observación"}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => window.print()}
-            className="h-10 shrink-0 gap-2"
-          >
-            <Printer className="h-4 w-4" />
-            Imprimir ficha
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Más acciones del pedido"
+                className="h-10 w-10 shrink-0"
+              >
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem onClick={() => setShowObsDialog(true)}>
+                <MessageSquareText className="mr-2 h-4 w-4" />
+                {totalNotas > 0
+                  ? `Observaciones (${totalNotas})`
+                  : "Agregar observación"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setShowMaterialesDialog(true)}>
+                <ShoppingBag className="mr-2 h-4 w-4" />
+                Materiales
+              </DropdownMenuItem>
+              {(pedido.estado === "EnProduccion" ||
+                pedido.estado === "Terminado") && (
+                <DropdownMenuItem asChild>
+                  <Link to="/produccion" className="flex items-center">
+                    <Scissors className="mr-2 h-4 w-4" />
+                    Ver en tablero
+                  </Link>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                disabled={isDownloadingPdf}
+                onClick={() => void handleDescargarFichaPdf()}
+              >
+                {isDownloadingPdf ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <FileDown className="mr-2 h-4 w-4" />
+                )}
+                {isDownloadingPdf ? "Generando PDF..." : "Descargar ficha PDF"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </section>
 
@@ -328,9 +391,14 @@ const PedidoDetallePage = () => {
           porcentajePagado={porcentajePagado}
           clienteAutorizadoSinAnticipo={pedido.clienteAutorizadoSinAnticipo}
           puedeIniciarProduccion={pedido.puedeIniciarProduccion}
+          puedeEntregarse={pedido.puedeEntregarse}
+          canEntregar={canEntregar}
+          fechaEntregaReal={pedido.fechaEntregaReal}
+          recibidoPorNombre={pedido.recibidoPorNombre}
           isHabilitandoProduccion={isHabilitando}
           onOpenPagos={() => setShowPagosDialog(true)}
           onHabilitarProduccion={() => void handleHabilitarProduccion()}
+          onOpenEntregar={() => setShowEntregarDialog(true)}
           className={`order-1 lg:order-2 ${
             pedido.estado !== "Cancelado" ? "lg:col-span-4" : "lg:col-span-5"
           }`}
@@ -418,6 +486,19 @@ const PedidoDetallePage = () => {
         correlativo={pedido.correlativo}
         prendas={pedido.prendas}
         onUpdated={() => cargarPedido(true)}
+      />
+
+      <RegistrarEntregaDialog
+        open={showEntregarDialog}
+        onOpenChange={setShowEntregarDialog}
+        pedido={pedido}
+        onDelivered={(updated) => setPedido(updated)}
+      />
+
+      <NotificarClienteDialog
+        open={showNotificarDialog}
+        onOpenChange={setShowNotificarDialog}
+        pedidoId={pedido.id}
       />
     </div>
   );
