@@ -192,19 +192,22 @@
   }
 }
 
-/* Scrollbars estilizados para modo claro y oscuro */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(180, 136, 93, 0.55) #EFE7DB;
+/* Scrollbars estilizados para modo claro y oscuro (WebKit/Chromium sin flechas) */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(180, 136, 93, 0.55) #EFE7DB;
+  }
+
+  .dark * {
+    scrollbar-color: #2B3B4E #0B131E;
+  }
 }
 
-html,
-body {
-  scrollbar-width: auto;
-}
-
-.dark * {
-  scrollbar-color: #2B3B4E #0B131E;
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
 }
 
 ::-webkit-scrollbar {
@@ -243,11 +246,19 @@ body {
   background: transparent;
 }
 
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* Scrollbar sutil adaptado al fondo azul marino del sidebar */
-[data-slot="sidebar-content"],
-.sidebar-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+@supports not selector(::-webkit-scrollbar) {
+  [data-slot="sidebar-content"],
+  .sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  }
 }
 
 [data-slot="sidebar-content"]::-webkit-scrollbar,
