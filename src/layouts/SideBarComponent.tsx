@@ -30,6 +30,7 @@ import {
   type LucideIcon,
   Ruler,
   Scissors,
+  ShieldCheck,
   Users,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -37,6 +38,7 @@ import { Button } from "@/components/ui/button"
 import { LogOut } from "lucide-react";
 
 import { WardrobeLogo } from "@/components/shared/WardrobeLogo";
+import { ROLES } from "@/constants/permissions";
 import { logoutService } from "@/features/auth/services/auth.services";
 import { useSessionStore } from "@/store/session.store";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -109,6 +111,8 @@ const menuItems: Array<{ seccion: string; data: SidebarNavItem[] }> = [
 
 export function AppSidebar() {
   const logout = useSessionStore((state) => state.logout);
+  const hasRole = useSessionStore((state) => state.hasRole);
+  const isAdmin = hasRole(ROLES.ADMINISTRADOR);
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -151,21 +155,33 @@ export function AppSidebar() {
           </div>
         </div>
       </SidebarHeader>
-      <SidebarContent className="px-2">
-        {menuItems.map((section, sectionIndex) => (
-          <SidebarGroup
-            key={section.seccion}
-            className={
-              sectionIndex > 0
-                ? "mt-1 border-t border-white/10 pt-3 dark:border-[#2B3B4E]/50"
-                : ""
-            }
-          >
-            <SidebarGroupLabel className="px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#EAF1FF]/65 dark:text-[#D4E4FB]/60">
-              {section.seccion}
-            </SidebarGroupLabel>
-            <SidebarMenu>
-              {section.data.map((item) => {
+      <SidebarContent className="sidebar-scroll px-2">
+        {menuItems.map((section, sectionIndex) => {
+          const sectionItems =
+            section.seccion === "Configuración" && isAdmin
+              ? [
+                  ...section.data,
+                  {
+                    title: "Usuarios y roles",
+                    url: "/usuarios",
+                    icon: ShieldCheck,
+                  },
+                ]
+              : section.data;
+          return (
+            <SidebarGroup
+              key={section.seccion}
+              className={
+                sectionIndex > 0
+                  ? "mt-1 border-t border-white/10 pt-3 dark:border-[#2B3B4E]/50"
+                  : ""
+              }
+            >
+              <SidebarGroupLabel className="px-3 text-[11px] font-medium uppercase tracking-[0.08em] text-[#EAF1FF]/65 dark:text-[#D4E4FB]/60">
+                {section.seccion}
+              </SidebarGroupLabel>
+              <SidebarMenu>
+                {sectionItems.map((item) => {
                 const isCurrent =
                   item.url === "/"
                     ? currentPath === "/"
@@ -233,7 +249,8 @@ export function AppSidebar() {
               })}
             </SidebarMenu>
           </SidebarGroup>
-        ))}
+          );
+        })}
       </SidebarContent>
       <SidebarFooter className="flex h-16 shrink-0 items-center justify-center border-t border-white/10 px-4 dark:border-[#2B3B4E]/50">
         <Button

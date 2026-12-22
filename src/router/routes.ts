@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import type { Router } from "@/types/route.interface";
 import AuthGuard from "@/guards/AuthGuard";
+import AdminRoleGuard from "@/guards/AdminRoleGuard";
 import PermissionGuard from "@/guards/PermissionGuard";
 import GuestGuard from "@/guards/GuestGuard";
 import { PERMISSIONS } from "@/constants/permissions";
@@ -62,6 +63,11 @@ export const routes: Router[] = [
       {
         path: "/reportes",
         Component: lazy(() => import("@/features/reportes/pages/ReportesPage")),
+      },
+      {
+        path: "/usuarios",
+        Guard: AdminRoleGuard,
+        Component: lazy(() => import("@/features/usuarios/pages/UsuariosPage")),
       },
       {
         path: "/template",
