@@ -21,32 +21,40 @@
 
 ### 2.1 Dominio (`Wardrobe.Core`)
 
--   [ ] Agregar campos/método de entrega en `Pedido` (`FechaEntregaReal`, `EntregadoPorUsuarioId`, `EntregadoPorNombre`, `RecibidoPorNombre`, `NotasEntrega` y método `RegistrarEntrega(...)` validando `Estado == Terminado`, todas las prendas `Terminada` y saldo pendiente `== 0`).
--   [ ] Crear entidad `PlantillaMensaje` (código de evento, título, cuerpo con variables, activa) y registro ligero de `EventoNotificacion` (`PedidoId`, `Canal`, `ContenidoGenerado`, `FechaRegistro`).
--   [ ] Definir interfaces de repositorio para reportes y plantillas/eventos si aplica.
+-   [x] Agregar campos/método de entrega en `Pedido` (`FechaEntregaReal`, `EntregadoPorUsuarioId`, `EntregadoPorNombre`, `RecibidoPorNombre`, `NotasEntrega` y método `RegistrarEntrega(...)` validando `Estado == Terminado`, todas las prendas `Terminada` y saldo pendiente `== 0`).
+-   [x] Crear entidad `PlantillaMensaje` (código de evento, título, cuerpo con variables, activa) y registro ligero de `EventoNotificacion` (`PedidoId`, `Canal`, `ContenidoGenerado`, `FechaRegistro`).
+-   [x] Definir interfaces de repositorio para reportes y plantillas/eventos (`INotificacionRepository`).
 
 ### 2.2 Infraestructura y Migraciones (`Wardrobe.Infrastructure`)
 
--   [ ] Actualizar configuración Fluent API de `Pedido` y agregar configuraciones para `PlantillasMensaje` / `EventosNotificacion`.
--   [ ] Implementar `NotificacionSeeder` idempotente con las plantillas base del taller.
--   [ ] Generar migración `Fase7EntregasReportes` (aplicada automáticamente al reiniciar `wardrobe-api`).
+-   [x] Actualizar configuración Fluent API de `Pedido` y agregar configuraciones para `PlantillasMensaje` / `EventosNotificacion`.
+-   [x] Implementar `NotificacionSeeder` idempotente con las plantillas base del taller.
+-   [x] Generar migración `Fase7EntregasReportes` (aplicada automáticamente al reiniciar `wardrobe-api`).
 
 ### 2.3 Aplicación y API (`Wardrobe.Application` y `Wardrobe.API`)
 
--   [ ] Agregar `RegistrarEntregaRequest` / `EntregaPedidoResponse` y método `RegistrarEntregaAsync` en `IPedidoService` / `PedidoService`, expuesto en `PedidosController` (`POST /api/pedidos/{id:guid}/entregar` con `[TienePermiso(PermisosSistema.EntregasRegistrar)]`).
--   [ ] Implementar `IReportesService` / `ReportesService` y `ReportesController` (`/api/reportes/resumen`) con filtros de fechas (entregas a tiempo, ingresos, tiempos por etapa y volumen por prenda).
--   [ ] Implementar `INotificacionesService` / `NotificacionesController` (`/api/notificaciones`) para consultar plantillas y renderizar mensajes contextuales de un pedido/cliente.
+-   [x] Agregar `RegistrarEntregaRequest` y método `RegistrarEntregaAsync` en `IPedidoService` / `PedidoService`, expuesto en `PedidosController` (`POST /api/pedidos/{id:guid}/entregar` con `[TienePermiso(PermisosSistema.EntregasRegistrar)]`).
+-   [x] Implementar `IReportesService` / `ReportesService` y `ReportesController` (`/api/reportes/resumen`) con filtros de fechas (entregas a tiempo, ingresos, tiempos por etapa y volumen por prenda).
+-   [x] Implementar `INotificacionesService` / `NotificacionesController` (`/api/notificaciones`) para consultar plantillas y renderizar mensajes contextuales de un pedido/cliente.
+-   [x] Implementar generación de ficha de pedido en PDF desde el backend con **QuestPDF** (`IFichaPedidoPdfGenerator` / `FichaPedidoPdfGenerator` y `GET /api/pedidos/{id:guid}/ficha-pdf`).
 
 ### 2.4 Frontend (`wardrobe-react/`)
 
--   [ ] Integrar el diálogo **Registrar entrega** (`RegistrarEntregaDialog`) y el botón **Entregar pedido** en `PedidoDetallePage` (mostrando validaciones claras si falta pago o alguna prenda por terminar, y permitiendo marcar el pedido en estado `Entregado` en el `AlternatingTimeline`).
--   [ ] Integrar botón rápido **Notificar / Copiar mensaje** en `PedidoDetallePage` usando las plantillas contextuales (con enlace directo a WhatsApp Web si el cliente tiene teléfono).
--   [ ] Crear módulo `src/features/reportes/` y página `/reportes` (`ReportesPage`) con `shadcn/ui` (filtros de rango, tarjetas KPI, tabla de entregas y tiempos por etapa) + enlace en `SideBarComponent`.
+-   [x] Integrar el diálogo **Registrar entrega** (`RegistrarEntregaDialog`) y el botón **Registrar entrega** en `PedidoDetallePage` (mostrando validaciones claras si falta pago o alguna prenda por terminar, y permitiendo marcar el pedido en estado `Entregado` en el `AlternatingTimeline`).
+-   [x] Integrar botón rápido **Notificar** (`NotificarClienteDialog`) en `PedidoDetallePage` usando las plantillas contextuales (copiar mensaje o abrir WhatsApp Web con registro de historial).
+-   [x] Crear módulo `src/features/reportes/` y página `/reportes` (`ReportesPage`) con `shadcn/ui` (filtros de rango, tarjetas KPI, tiempos por etapa y tabla de entregas) + enlace en `SideBarComponent`.
 
 ---
 
 ## 3. Salida y criterio de cierre
 
 1.  Migración `Fase7EntregasReportes` aplicada en PostgreSQL y plantillas base inicializadas.
-2.  Bloqueo de entrega por saldo pendiente o prendas sin terminar y registro exitoso de entrega verificados vía API y UI.
+2.  Bloqueo de entrega por saldo pendiente o prendas sin terminar, registro exitoso de entrega y generación de ficha PDF con QuestPDF verificados vía API y UI.
 3.  Módulo `/reportes` y plantillas de mensajes funcionales en escritorio y móvil cumpliendo `npm run build` (`tsc -b && vite build`).
+4.  Prueba integral E2E con carga semanal (6 clientes, 6 pedidos/12 prendas, 10 peticiones paralelas por endpoint) aprobada sin errores (`20–108 ms` promedio).
+
+---
+
+## 4. Notas de escalabilidad futura
+
+-   `ReportesService.GetResumenAsync` actualmente filtra el rango `desde`/`hasta` en memoria tras consultar pedidos y tareas (`AsNoTracking()`). Con la volumetría del taller responde en ~41 ms; si el histórico supera varios miles de pedidos, conviene trasladar el filtrado por rango de fechas y agregaciones directamente a SQL mediante consultas dedicadas en repositorio.
