@@ -21,6 +21,7 @@ import {
 
 import {
   Box,
+  CalendarDays,
   ChevronRight,
   ClipboardList,
   FileText,
@@ -60,6 +61,11 @@ const menuItems: Array<{ seccion: string; data: SidebarNavItem[] }> = [
         title: "Producción",
         url: "/produccion",
         icon: Scissors,
+      },
+      {
+        title: "Planificación",
+        url: "/planificacion",
+        icon: CalendarDays,
       },
     ],
   },

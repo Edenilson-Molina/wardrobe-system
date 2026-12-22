@@ -54,6 +54,12 @@ export const routes: Router[] = [
         ),
       },
       {
+        path: "/planificacion",
+        Component: lazy(
+          () => import("@/features/planificacion/pages/PlanificacionPage")
+        ),
+      },
+      {
         path: "/template",
         Guard: PermissionGuard,
         meta: {
